@@ -21,6 +21,12 @@ function buscarMaiorTempoFila(email) {
     return database.executar(instrucaoSql, [email]);
 }
 
+function buscarQtdCaixaCheio(email)  {
+
+    var instrucaoSql = ``
+}
+
 module.exports = {
-    buscarMaiorTempoFila
+    buscarMaiorTempoFila,
+    buscarQtdCaixaCheio
 };

@@ -20,6 +20,20 @@ function buscarMaiorTempoFila(req, res) {
         });
 }
 
+function buscarQtdCaixaCheio(req, res) {
+    
+
+
+    return dashboardCaixaModel.buscarQtdCaixaCheio(email)
+        .then(function (ranking) {
+            return res.json(ranking);
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar caixas com maior tempo em fila cheia:", erro);
+            return res.status(500).json({ mensagem: "Não foi possível carregar o ranking de caixas." });
+        });
+}
+
 module.exports = {
     buscarMaiorTempoFila
 };
