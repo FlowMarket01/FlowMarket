@@ -13,7 +13,7 @@ async function buscarDados(usuarioId, dias) {
         SELECT 
             COUNT(DISTINCT caixa.id_caixa) AS totalCaixas, 
             COUNT(DISTINCT CASE 
-                WHEN estadoFila.fim IS NULL AND estadoFila.nivel = 'cheio' 
+                WHEN esta   doFila.fim IS NULL AND estadoFila.nivel = 'cheio' 
                 THEN caixa.id_caixa 
             END) AS caixasFilaCheiaAgora, 
             ROUND(COALESCE(SUM( 

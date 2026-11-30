@@ -1,26 +1,15 @@
 var dashboardCaixaModel = require("../models/dashboardCaixaModel"); 
 
- 
-
 var PERIODOS_VALIDOS = [1, 3, 7, 30]; 
 
- 
-
 function buscarDados(req, res) { 
-
     var usuarioId = Number(req.query.usuarioId); 
-
     var dias = req.query.dias === undefined ? 1 : Number(req.query.dias); 
 
- 
 
     if (!Number.isInteger(usuarioId) || usuarioId <= 0) { 
-
         return res.status(400).json({ mensagem: "Informe um usuarioId válido." }); 
-
     } 
-
- 
 
     // Os períodos permitidos limitam o valor usado na consulta SQL. 
 
