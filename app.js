@@ -20,6 +20,7 @@ var usuariosRouter = require("./src/routes/usuarios");
 var serviceDesk = require("./src/routes/serviceDesk")
 var dashboardCaixaRouter = require("./src/routes/DashboardCaixa");
 var alertaRouter = require("./src/routes/alerta");
+var dashboardGeralRouter = require("./src/routes/dashboardGeral");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -32,6 +33,7 @@ app.use("/usuarios", usuariosRouter)
 app.use("/serviceDesk", serviceDesk)
 app.use("/dashboard/caixas", dashboardCaixaRouter);
 app.use("/alerta", alertaRouter);
+app.use("/dashboard/geral", dashboardGeralRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`
