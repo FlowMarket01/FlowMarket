@@ -240,7 +240,7 @@
                     body: JSON.stringify({
                         // crie um atributo que recebe o valor recuperado aqui
                         // Agora vá para o arquivo routes/usuario.js
-                        idServer: 1
+                        idServer: sessionStorage.ID_USUARIO
                     }),
                 })
                     .then(function (resposta) {
