@@ -294,8 +294,10 @@
 
         const nivelNumerico = MAPA_NIVEL[registro.nivel?.toLowerCase()] || 0;
         const inicioEvento = new Date(registro.inicio).getTime();
-        let fimEvento;
-
+        const fimEvento = registro.fim
+        ? new Date(registro.fim).getTime()
+        : inicioEvento + 5 * 60 * 1000;
+          
         if (registro.fim) {
           fimEvento = new Date(registro.fim).getTime();
         } else {
