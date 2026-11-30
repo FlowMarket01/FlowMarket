@@ -21,19 +21,23 @@ function buscarMaiorTempoFila(req, res) {
 }
 
 function buscarQtdCaixaCheio(req, res) {
-    
-
 
     return dashboardCaixaModel.buscarQtdCaixaCheio(email)
-        .then(function (ranking) {
-            return res.json(ranking);
+        .then(function (resultado) {
+            let quantidade = resultado.length;
+
+            res.json({
+                quantidade: quantidade,
+                caixas: resultado
+            });
         })
         .catch(function (erro) {
-            console.error("Erro ao buscar caixas com maior tempo em fila cheia:", erro);
-            return res.status(500).json({ mensagem: "Não foi possível carregar o ranking de caixas." });
+            console.error("Erro ao buscar quantidade de caixas em cheios:", erro);
+            return res.status(500).json({ mensagem: "Não foi possível carregar a quantidade de caixas cheios." });
         });
 }
 
 module.exports = {
-    buscarMaiorTempoFila
+    buscarMaiorTempoFila,
+    buscarQtdCaixaCheio
 };

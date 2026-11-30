@@ -23,7 +23,11 @@ function buscarMaiorTempoFila(email) {
 
 function buscarQtdCaixaCheio(email)  {
 
-    var instrucaoSql = ``
+    var instrucaoSql = `
+    SELECT * FROM vw_kpi_caixa_cheio;
+    `;
+
+    return database.executar(instrucaoSql, [email]);
 }
 
 module.exports = {
