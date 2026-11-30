@@ -84,6 +84,7 @@
 
 
     </div>
+    <p id="dashboardMessage" role="status" aria-live="polite"></p>
     <section class="sectionKpis">
 
       <div class="kpisDiv" id="cardKpi_FilasCaixas">
@@ -93,9 +94,9 @@
             Caixas com fila cheia agora
           </h3>
 
-          <h1 id="h1_caixasFilaCheiaAgora">2 de 5</h1>
+          <h1 id="h1_caixasFilaCheiaAgora"></h1>
           <div class="AlertaElevado">
-            <p>Caixa(s) com maior tempo de estado cheio: caixa 5, caixa 6</p>
+            <p id="p_caixasFilaCheiaAgora">Caixa(s) cheio(s): </p>
           </div>
         </div>
 
@@ -103,10 +104,39 @@
           <h3 id="h3_tempoTotalFilaCheia">
             Tempo total em fila cheia nas últimas 24 horas
           </h3>
-          <h1 id="h1_tempoTotalFilaCheia">5h 21min</h1>
+          <h1 id="h1_tempoTotalFilaCheia">--</h1>
           <div class="AlertaElevado">
             <p>75% dos consumidores aceitam esperar até 15 minutos nas filas</p>
           </div>
+        </div>
+
+        <div class="cardKpi" id="cardKpi_terceiraKPI">
+          <h3>
+            Impacto estimado no almento das filas:
+          </h3>
+          <h1>
+            R$ 6,91
+          </h1>
+          <div class="AlertaElevado">
+            <p>gerando uma perda na incidência de compra em 10%</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Área dos gráficos -->
+    <section id="sectionGraficoCaixa" class="sectionDash">
+
+      <div id="cardCaixaMaiorTempo" class="divCard">
+        <h1>Caixas com maior tempo em fila cheia</h1>
+
+        <p id="descricaoCaixaTempo">
+          Minutos acumulados no estado "cheio" nas últimas 24h.
+        </p>
+
+        <div class="chartContainer">
+          <canvas id="graficoBarraCaixaMaiorTempo" class="canvasGrafico"
+            aria-label="Gráfico de barras de caixas com maior tempo em fila cheia"></canvas>
         </div>
 
         <div class="cardKpi" id="cardKpi_terceiraKPI">
