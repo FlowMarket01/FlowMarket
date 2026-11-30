@@ -60,7 +60,7 @@ async function buscarDados(usuarioId, dias) {
             * 
         FROM vw_historico_fila_caixas 
         WHERE fk_usuario = ?
-        AND inicio >= NOW() - INTERVAL 1 DAY
+        AND TIMESTAMPDIFF(HOUR, inicio, NOW()) < 24
     ORDER BY inicio ASC;
     `;
     var historicoSql = ` 
