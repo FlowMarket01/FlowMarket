@@ -1,43 +1,36 @@
-var dashboardCaixaModel = require("../models/dashboardCaixaModel");
+var dashboardCaixaModel = require("../models/dashboardCaixaModel"); 
 
-function buscarMaiorTempoFila(req, res) {
-    // Lê o email da URL (?email=...) e remove espaços e deixa em minúsculo
-    var email = req.query.email ? String(req.query.email).trim().toLowerCase() : "";
+var PERIODOS_VALIDOS = [1, 3, 7, 30]; 
 
-    // Valida o formato básico do email antes de consultar o banco
-    var emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!emailValido) {
-        return res.status(400).json({ mensagem: "Informe um email válido." });
-    }
+function buscarDados(req, res) { 
+    var usuarioId = Number(req.query.usuarioId); 
+    var dias = req.query.dias === undefined ? 1 : Number(req.query.dias); 
 
-    return dashboardCaixaModel.buscarMaiorTempoFila(email)
-        .then(function (ranking) {
-            return res.json(ranking);
-        })
-        .catch(function (erro) {
-            console.error("Erro ao buscar caixas com maior tempo em fila cheia:", erro);
-            return res.status(500).json({ mensagem: "Não foi possível carregar o ranking de caixas." });
-        });
-}
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) { 
+        return res.status(400).json({ mensagem: "Informe um usuarioId válido." }); 
+    } 
+ 
 
-function buscarQtdCaixaCheio(req, res) {
+    // Os períodos permitidos limitam o valor usado na consulta SQL. 
+    if (!PERIODOS_VALIDOS.includes(dias)) { 
+        return res.status(400).json({ mensagem: "O período deve ser 1, 3, 7 ou 30 dias." }); 
+    } 
+ 
 
-    return dashboardCaixaModel.buscarQtdCaixaCheio(email)
-        .then(function (resultado) {
-            let quantidade = resultado.length;
+    return dashboardCaixaModel.buscarDados(usuarioId, dias) 
+        .then(function (dados) { 
+            if (!dados.mercado) { 
+                return res.status(404).json({ mensagem: "Nenhum mercado encontrado para este usuário." }); 
+            } 
+            return res.json(dados); 
+        }) 
+        .catch(function (erro) { 
+            console.error("Erro ao buscar dados do dashboard de caixas:", erro); 
+            return res.status(500).json({ mensagem: "Não foi possível carregar os dados do dashboard." }); 
+        }); 
+} 
 
-            res.json({
-                quantidade: quantidade,
-                caixas: resultado
-            });
-        })
-        .catch(function (erro) {
-            console.error("Erro ao buscar quantidade de caixas em cheios:", erro);
-            return res.status(500).json({ mensagem: "Não foi possível carregar a quantidade de caixas cheios." });
-        });
-}
-
-module.exports = {
-    buscarMaiorTempoFila,
-    buscarQtdCaixaCheio
-};
+ 
+module.exports = { 
+    buscarDados: buscarDados 
+}; 
