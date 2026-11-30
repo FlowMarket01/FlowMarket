@@ -1,11 +1,18 @@
-var express = require("express");
-var router = express.Router();
+var express = require("express"); 
 
-var dashboardController = require("../controllers/dashboardCaixaController");
+var router = express.Router(); 
 
-// GET /dashboard/caixas/maior-tempo-fila?email=antonio.cortez@gmail.com
-router.get("/maior-tempo-fila", function (req, res) {
-    dashboardController.buscarMaiorTempoFila(req, res);
-});
+ 
 
-module.exports = router;
+var dashboardController = require("../controllers/dashboardCaixaController"); 
+
+ 
+
+router.get("/dados", function (req, res) { 
+
+    dashboardController.buscarDados(req, res); 
+
+}); 
+
+
+module.exports = router; 
