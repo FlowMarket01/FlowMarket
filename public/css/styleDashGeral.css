@@ -45,6 +45,7 @@ body{
   position: fixed;
   padding: 20px;
   align-items: center;
+  z-index: 10;
 }
 
 
@@ -110,6 +111,7 @@ body{
     background-color: #F4F7F5;
     padding: 25px 50px;
     margin-left: 96px;
+    z-index: 1;
 
 
 
