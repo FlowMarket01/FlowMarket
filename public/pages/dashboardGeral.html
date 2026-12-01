@@ -1,49 +1,32 @@
 <!doctype html>
 <html lang="pt-br">
 
-
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlowMarket - Caixas</title>
-    <link rel="stylesheet" href="..\css\styleDashGeral.css" />
-
-
-    <!-- "Porteiro" da página: se não houver o item "usuario_autenticado" = "true"
-         no sessionStorage (gravado no login), manda o usuário de volta ao login.
-         replace() troca a página no histórico, então o botão "voltar" não reabre o dashboard. -->
-    <!--  <script>
-      if (sessionStorage.getItem("usuario_autenticado") != "true") {
-        window.location.replace("login.html");
-      }
-    </script>-->
-
-
-    <!-- Biblioteca Chart.js carregada via CDN. Ela cria a classe global "Chart". -->
+    <title>FlowMarket - Visão geral</title>
+    <link rel="stylesheet" href="../css/styleDashGeral.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-
 <body>
     <header class="cabecaLhoDash">
-        <a href="..\index.html">
-            <div onclick="" class="molduraLogo" href="./pages/login.html">
-                <img src="../img/iconCart.png" alt="iconCart" />
+        <a href="../index.html">
+            <div class="molduraLogo">
+                <img src="../img/iconCart.png" alt="Logo FlowMarket" />
             </div>
         </a>
         <div class="cabecalhoButtonBar">
-            <!-- "ButtonSelecionado" marca a página atual -->
             <a href="dashboardCaixa.html" class="cabecalhoButton branco">
-                <img src="..\img\PessoasImg.svg" alt="Corredor" />
+                <img src="../img/PessoasImg.svg" alt="Caixas" />
             </a>
             <a href="dashboardGeral.html" class="ButtonSelecionado cabecalhoButton verdeclaro">
-                <img src="..\img\CorredorImg.svg" alt="Corredor" />
+                <img src="../img/CorredorImg.svg" alt="Geral" />
             </a>
             <a href="registros.html" class="cabecalhoButton branco">
-                <img src="..\img\RelatórioImg.svg" alt="Corredor" />
+                <img src="../img/RelatórioImg.svg" alt="Registros" />
             </a>
         </div>
-
 
         <div class="center">
             <img onclick="suporteForm()" class="suporteIcone" src="../img/headset.png" alt="suporte">
@@ -55,7 +38,6 @@
         </div>
     </header>
 
-
     <main class="mainDash">
         <div class="topoDash">
             <div class="tituloDash">
@@ -66,15 +48,15 @@
             </div>
         </div>
 
-        <!-- Mensagens de carregamento e erro -->
         <p id="dashboardMessage" role="status" aria-live="polite"></p>
 
+        <!-- KPIs -->
         <section class="sectionKpis">
             <div class="kpisDiv" id="cardKpi_FilasCaixas">
                 <div class="cardKpi" id="cardKpi_MediaDiaria">
-                    <h3>Média diária de ocupação crítica</h3>
+                    <h3>Média diária no nível cheio</h3>
                     <h1 id="kpi_mediaDiariaValor">--</h1>
-                    <h3>Média de tempo no nível cheio por dia</h3>
+                    <h3>Média de tempo em cheio por dia</h3>
                 </div>
 
                 <div class="cardKpi" id="cardKpi_CaixaMaisCheio">
@@ -86,46 +68,40 @@
                 <div class="cardKpi" id="cardKpi_TempoTotal">
                     <h3>Tempo em estado cheio</h3>
                     <h1 id="kpi_tempoTotalValor">--</h1>
-                    <h3>Acumulado no período</h3>
+                    <h3>Acumulado nos últimos 30 dias</h3>
                 </div>
             </div>
         </section>
 
-        <section id="sectionGraficoCaixa" class="sectionDash">
-            <div id="cardCaixaPicoOcupacao" class="divCard">
-                <h1>Progresso diário no nível cheio das filas</h1>
-                <div id="supCaixaPicoOcupacao" class="supDivSelect">
-                    <p id="descricaoCaixaOcupacao">
-                        Monitoramento diário por dia do mês em porcentagem (%)
-                    </p>
+        <!-- Gráficos -->
+        <section id="sectionGraficoGeral" class="sectionDash">
 
-                </div>
+            <div id="cardProgressoDiario" class="divCard">
+                <h1>Progresso diário no nível cheio das filas</h1>
+                <p id="descricaoProgressoDiario">
+                    Minutos por dia em que as filas dos caixas ficaram no nível cheio, somando todos os caixas.
+                </p>
                 <div class="chartContainer">
-                    <canvas id="graficoLinhaCaixaPicoOcupacao" class="canvasGrafico"
+                    <canvas id="graficoLinhaProgresso" class="canvasGrafico"
                         aria-label="Gráfico de linha do progresso diário no nível cheio"></canvas>
                 </div>
             </div>
 
-            <div id="cardCaixaPicoOcupacao" class="divCard">
+            <div id="cardTempoPorEstado" class="divCard">
                 <h1>Tempo total por estado da fila</h1>
-                <div id="supCaixaPicoOcupacao" class="supDivSelect">
-                    <p id="descricaoCaixaOcupacao">
-                        Comparativo entre níveis de fila do caixa em (%)
-                    </p>
-
-                </div>
+                <p id="descricaoTempoPorEstado">
+                    Comparativo entre os níveis leve, moderado e cheio (%).
+                </p>
                 <div class="chartContainer">
-                    <canvas id="graficoPizzaGeral" class="canvasGrafico" aria-label="Gráfico de pizza"></canvas>
+                    <canvas id="graficoPizzaGeral" class="canvasGrafico"
+                        aria-label="Gráfico de pizza do tempo por estado da fila"></canvas>
                 </div>
             </div>
 
         </section>
 
-
-
-
     </main>
-    </section>
+
     <div id="supportCover" class="cover" onclick="fecharCover(event)">
         <form id="supportForm" class="formSuporte">
             <div class="formHeader">
@@ -166,250 +142,25 @@
         </form>
     </div>
 
+    <script src="/js/sessao.js"></script>
     <script>
-        // ===== Configurações gerais =====
-        var emailUsuario = sessionStorage.EMAIL_USUARIO;
-        var diasPeriodo = 30;
-        var percentualPorEstado = { vazio: 0, leve: 0, moderado: 0, cheio: 0 };
+        // Porteiro da página: sem login, volta para a tela de login
+        if (!sessionStorage.ID_USUARIO) {
+            window.location.replace("login.html");
+        }
 
-        // Mostra os dados do usuário no painel de perfil
+        var emailUsuario = sessionStorage.EMAIL_USUARIO;
+        var percentualPorEstado = { leve: 0, moderado: 0, cheio: 0 };
+
         user_info.innerHTML += "Nome: <br> <label class=\"dado\"> " + sessionStorage.NOME_USUARIO + " </label> <br> Email: <br> <label class=\"dado\"> " + sessionStorage.EMAIL_USUARIO + " </label> <br> Telefone: <br> <label class=\"dado\"> " + sessionStorage.TELEFONE_USUARIO + " <br> <br> </label> <button class=\"sair\" onclick=\"limparSessao()\"> SAIR </button>";
 
-        // Abre e fecha o painel de perfil
+        // ===== Funções auxiliares =====
+
         function perfil() {
             var painel = document.getElementById("user_info");
-            if (painel.className == "user_info closed") {
-                painel.className = "user_info open";
-            } else {
-                painel.className = "user_info closed";
-            }
+            painel.className = painel.className == "user_info closed" ? "user_info open" : "user_info closed";
         }
 
-        // ===== Estilos dos gráficos =====
-        var escalaCategorica = {
-            grid: { display: false },
-            border: { display: false }
-        };
-
-        // ===== Gráfico de linha: percentual de fila cheia por dia =====
-        var graficoLinhaCaixa = new Chart(document.getElementById("graficoLinhaCaixaPicoOcupacao"), {
-            type: "line",
-            data: {
-                labels: [],
-                datasets: [
-                    {
-                        label: "Cheio (%)",
-                        data: [],
-                        borderColor: "#6AAE48",
-                        backgroundColor: "rgba(106, 174, 72, 0.10)",
-                        borderWidth: 2,
-                        fill: true,
-                        pointRadius: 0,
-                        pointHitRadius: 12
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: "#0F4C3A",
-                        titleFont: { family: "'Poppins', sans-serif", weight: 600, size: 12 },
-                        bodyFont: { family: "'Poppins', sans-serif", weight: 400, size: 12 },
-                        padding: 10,
-                        cornerRadius: 8,
-                        displayColors: false,
-                        callbacks: {
-                            label: function (contexto) {
-                                return contexto.parsed.y.toFixed(1) + "%";
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: escalaCategorica,
-                    y: {
-                        min: 0,
-                        max: 100,
-                        ticks: {
-                            callback: function (valor) {
-                                return valor + "%";
-                            }
-                        },
-                        border: { display: false }
-                    }
-                }
-            }
-        });
-
-        // ===== Gráfico de pizza: minutos por estado (leve, moderado, cheio) =====
-        var graficoPizza = new Chart(document.getElementById("graficoPizzaGeral"), {
-            type: "pie",
-            data: {
-                labels: ["Leve", "Moderado", "Cheio"],
-                datasets: [
-                    {
-                        data: [0, 0, 0],
-                        backgroundColor: ["#B5D5A5", "#FFE082", "#E18181"],
-                        borderColor: ["#6AAE48", "#F2B900", "#D00000"],
-                        borderWidth: 3,
-                        offset: 4
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: "right",
-                        align: "end",
-                        labels: {
-                            usePointStyle: false,
-                            boxWidth: 20,
-                            padding: 10
-                        }
-                    },
-                    tooltip: {
-                        backgroundColor: "#0F4C3A",
-                        titleFont: { family: "'Poppins', sans-serif", weight: 600, size: 12 },
-                        bodyFont: { family: "'Poppins', sans-serif", weight: 400, size: 12 },
-                        padding: 10,
-                        cornerRadius: 8,
-                        displayColors: false,
-                        callbacks: {
-                            label: function (contexto) {
-                                // Mostra o percentual do nível (vindo do back end)
-                                var chave = contexto.label.toLowerCase();
-                                return contexto.label + ": " + percentualPorEstado[chave] + "%";
-                            }
-                        }
-                    }
-                }
-            }
-        });
-
-        // ===== Funções auxiliares =====
-        function mostrarMensagem(texto) {
-            document.getElementById("dashboardMessage").textContent = texto;
-        }
-
-        // Coloca zero à esquerda em números de 0 a 9 (ex.: 5 vira "05")
-        function completarZero(numero) {
-            if (numero < 10) {
-                return "0" + numero;
-            }
-            return "" + numero;
-        }
-
-        // Chama uma rota do back end: buscarDados("/progresso-diario", { email: "...", dias: 30 })
-        function buscarDados(caminho, parametros) {
-            var partes = [];
-            for (var chave in parametros) {
-                partes.push(chave + "=" + encodeURIComponent(parametros[chave]));
-            }
-            var url = "/dashboard/geral" + caminho + "?" + partes.join("&");
-
-            return fetch(url).then(function (resposta) {
-                return resposta.json().then(function (corpo) {
-                    if (!resposta.ok) {
-                        throw new Error(corpo.mensagem || "Erro " + resposta.status + " ao buscar dados.");
-                    }
-                    return corpo;
-                });
-            });
-        }
-
-        // Transforma minutos em texto, ex.: 75 vira "1h 15min"
-        function formatarMinutos(total) {
-            var horas = Math.floor(total / 60);
-            var minutos = total % 60;
-            return horas + "h " + completarZero(minutos) + "min";
-        }
-
-        // Rótulo do eixo X: "29/11"
-        function formatarDia(dataIso) {
-            var data = new Date(dataIso);
-            return completarZero(data.getDate()) + "/" + completarZero(data.getMonth() + 1);
-        }
-
-        // ===== Carregamento dos dados =====
-
-        // Gráfico de linha + KPI "Média diária de ocupação crítica"
-        function carregarProgresso() {
-            return buscarDados("/progresso-diario", { email: emailUsuario, dias: diasPeriodo }).then(function (resposta) {
-                var rotulos = [];
-                var valores = [];
-                for (var i = 0; i < resposta.serie.length; i++) {
-                    rotulos.push(formatarDia(resposta.serie[i].dia));
-                    valores.push(resposta.serie[i].percentual);
-                }
-                graficoLinhaCaixa.data.labels = rotulos;
-                graficoLinhaCaixa.data.datasets[0].data = valores;
-                graficoLinhaCaixa.update();
-
-                document.getElementById("kpi_mediaDiariaValor").textContent =
-                    resposta.mediaPercentualDiario.toFixed(1) + "%";
-            });
-        }
-
-        // Gráfico de pizza + KPI "Tempo em estado cheio"
-        function carregarTempoPorEstado() {
-            return buscarDados("/tempo-por-estado", { email: emailUsuario, dias: diasPeriodo }).then(function (resposta) {
-                var minutos = resposta.minutosPorEstado;
-                graficoPizza.data.datasets[0].data = [minutos.leve, minutos.moderado, minutos.cheio];
-                graficoPizza.update();
-
-                percentualPorEstado = resposta.percentualPorEstado;
-
-                document.getElementById("kpi_tempoTotalValor").textContent = formatarMinutos(minutos.cheio);
-            });
-        }
-
-        // KPI "Caixa mais cheio" (a resposta é null quando não há registros de cheio)
-        function carregarCaixaMaisCheio() {
-            return buscarDados("/caixa-mais-cheio", { email: emailUsuario, dias: diasPeriodo }).then(function (resposta) {
-                if (resposta === null) {
-                    document.getElementById("kpi_caixaMaisCheioNome").textContent = "--";
-                    document.getElementById("kpi_caixaMaisCheioDias").textContent = "-- dias com registros de estado cheio";
-                    return;
-                }
-
-                var palavraDias = resposta.diasComRegistro === 1 ? "dia" : "dias";
-                document.getElementById("kpi_caixaMaisCheioNome").textContent = resposta.identificacao;
-                document.getElementById("kpi_caixaMaisCheioDias").textContent =
-                    resposta.diasComRegistro + " " + palavraDias + " com registros de estado cheio";
-            });
-        }
-
-        // ===== Inicialização =====
-        function iniciarDashboard() {
-            if (!emailUsuario) {
-                mostrarMensagem("Sessão expirada. Faça login novamente.");
-                return;
-            }
-
-            mostrarMensagem("Carregando dados...");
-
-            Promise.all([
-                carregarProgresso(),
-                carregarTempoPorEstado(),
-                carregarCaixaMaisCheio()
-            ])
-                .then(function () {
-                    mostrarMensagem("");
-                })
-                .catch(function (erro) {
-                    mostrarMensagem("Erro ao carregar a visão geral: " + erro.message);
-                });
-        }
-
-        iniciarDashboard();
-
-        // ===== Formulário de suporte =====
         function suporteForm() {
             document.getElementById("supportCover").style.display = "flex";
         }
@@ -419,6 +170,207 @@
                 document.getElementById("supportCover").style.display = "none";
             }
         }
+
+        function mostrarMensagem(texto) {
+            document.getElementById("dashboardMessage").textContent = texto;
+        }
+
+        // Transforma minutos em texto, ex.: 75 vira "1h 15min"
+        function formatarMinutos(total) {
+            var horas = Math.floor(total / 60);
+            var minutos = total % 60;
+            return horas + "h " + String(minutos).padStart(2, "0") + "min";
+        }
+
+        function doisDigitos(numero) {
+            return String(numero).padStart(2, "0");
+        }
+
+        // Data local no formato AAAA-MM-DD (mesmo formato que o back end envia)
+        function chaveDoDia(data) {
+            return data.getFullYear() + "-" + doisDigitos(data.getMonth() + 1) + "-" + doisDigitos(data.getDate());
+        }
+
+        // Os 30 últimos dias, do mais antigo ao mais recente, com rótulo "dd/mm"
+        function ultimos30Dias() {
+            var dias = [];
+            var hoje = new Date();
+            for (var i = 29; i >= 0; i--) {
+                var dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - i);
+                dias.push({
+                    chave: chaveDoDia(dia),
+                    rotulo: doisDigitos(dia.getDate()) + "/" + doisDigitos(dia.getMonth() + 1)
+                });
+            }
+            return dias;
+        }
+
+        // Chama uma rota do back end e devolve o JSON. Lança erro com a mensagem do servidor, se houver.
+        async function buscarDados(url) {
+            var resposta = await fetch(url);
+            var corpo = null;
+            try {
+                corpo = await resposta.json();
+            } catch (erro) {
+                corpo = null;
+            }
+            if (!resposta.ok) {
+                throw new Error((corpo && corpo.mensagem) || "Erro " + resposta.status + " ao buscar dados.");
+            }
+            return corpo;
+        }
+
+        // ===== Estilos dos gráficos =====
+
+        var escalaCategorica = {
+            grid: { display: false },
+            border: { display: false }
+        };
+
+        var tooltipPadrao = {
+            backgroundColor: "#0F4C3A",
+            titleFont: { family: "'Poppins', sans-serif", weight: 600, size: 12 },
+            bodyFont: { family: "'Poppins', sans-serif", weight: 400, size: 12 },
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: false
+        };
+
+        // ===== Gráfico 2: progresso diário no nível cheio (linha, minutos por dia) =====
+
+        var graficoProgresso = new Chart(document.getElementById("graficoLinhaProgresso"), {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Minutos em fila cheia",
+                    data: [],
+                    borderColor: "#6AAE48",
+                    backgroundColor: "rgba(106, 174, 72, 0.10)",
+                    borderWidth: 2,
+                    fill: true,
+                    pointRadius: 0,
+                    pointHitRadius: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: Object.assign({}, tooltipPadrao, {
+                        callbacks: {
+                            label: function (contexto) {
+                                return Math.round(contexto.parsed.y) + " min";
+                            }
+                        }
+                    })
+                },
+                scales: {
+                    x: escalaCategorica,
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (valor) {
+                                return valor + " min";
+                            }
+                        },
+                        border: { display: false }
+                    }
+                }
+            }
+        });
+
+        // ===== Gráfico 3: tempo total por estado da fila (pizza) =====
+
+        var graficoPizza = new Chart(document.getElementById("graficoPizzaGeral"), {
+            type: "pie",
+            data: {
+                labels: ["Leve", "Moderado", "Cheio"],
+                datasets: [{
+                    data: [0, 0, 0],
+                    backgroundColor: ["#B5D5A5", "#FFE082", "#E18181"],
+                    borderColor: ["#6AAE48", "#F2B900", "#D00000"],
+                    borderWidth: 3,
+                    offset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: "right",
+                        align: "end",
+                        labels: { usePointStyle: false, boxWidth: 20, padding: 10 }
+                    },
+                    tooltip: Object.assign({}, tooltipPadrao, {
+                        callbacks: {
+                            label: function (contexto) {
+                                var chave = contexto.label.toLowerCase();
+                                return contexto.label + ": " + percentualPorEstado[chave] + "%";
+                            }
+                        }
+                    })
+                }
+            }
+        });
+
+        // ===== Carregamento =====
+
+        // Soma os minutos de todos os caixas por dia para alimentar o gráfico de linha.
+        async function carregarProgresso() {
+            var resposta = await buscarDados("/dashboard/geral/progresso-diario?email=" + encodeURIComponent(emailUsuario));
+            var registros = resposta.registros || [];
+
+            var minutosPorDia = {};
+
+            registros.forEach(function (r) {
+                var minutos = Number(r.minutosCheio);
+                minutosPorDia[r.dia] = (minutosPorDia[r.dia] || 0) + minutos;
+            });
+
+            // Gráfico: os 30 dias, com 0 nos dias sem alerta
+            var dias = ultimos30Dias();
+            graficoProgresso.data.labels = dias.map(function (d) { return d.rotulo; });
+            graficoProgresso.data.datasets[0].data = dias.map(function (d) { return minutosPorDia[d.chave] || 0; });
+            graficoProgresso.update();
+        }
+
+        // Gráfico 3 (pizza). O back end calcula leve e moderado a partir da view vw_estado_fila_caixa.
+        async function carregarTempoPorEstado() {
+            var resposta = await buscarDados("/dashboard/geral/tempo-por-estado?email=" + encodeURIComponent(emailUsuario));
+            var minutos = resposta.minutosPorEstado;
+
+            graficoPizza.data.datasets[0].data = [minutos.leve, minutos.moderado, minutos.cheio];
+            graficoPizza.update();
+            percentualPorEstado = {
+                leve: resposta.percentualPorEstado.leve,
+                moderado: resposta.percentualPorEstado.moderado,
+                cheio: resposta.percentualPorEstado.cheio
+            };
+        }
+
+        async function iniciarDashboard() {
+            if (!emailUsuario) {
+                mostrarMensagem("Sessão expirada. Faça login novamente.");
+                return;
+            }
+
+            mostrarMensagem("Carregando dados...");
+
+            // Cada gráfico carrega por conta própria: a falha de um não derruba o outro
+            var erros = [];
+            await carregarProgresso().catch(function (erro) { erros.push("progresso diário: " + erro.message); });
+            await carregarTempoPorEstado().catch(function (erro) { erros.push("tempo por estado: " + erro.message); });
+
+            mostrarMensagem(erros.length ? "Erro ao carregar " + erros.join("; ") + "." : "");
+        }
+
+        iniciarDashboard();
+
+        // ===== Formulário de suporte =====
 
         document.getElementById("supportForm").addEventListener("submit", function (event) {
             event.preventDefault();
@@ -437,16 +389,14 @@
             botao.disabled = true;
             botao.textContent = "Enviando...";
 
-            var corpoChamado = JSON.stringify({
-                summary: assunto + " - " + nome,
-                description: "Solicitante: " + nome + "\nAssunto: " + assunto + "\n\n" + descricao,
-                email: email
-            });
-
             fetch("/serviceDesk", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: corpoChamado
+                body: JSON.stringify({
+                    summary: assunto + " - " + nome,
+                    description: "Solicitante: " + nome + "\nAssunto: " + assunto + "\n\n" + descricao,
+                    email: email
+                })
             })
                 .then(function (resposta) {
                     return resposta.json().then(function (resultado) {
@@ -454,10 +404,7 @@
                             var detalhes = resultado.details ? " " + JSON.stringify(resultado.details) : "";
                             throw new Error((resultado.message || "Não foi possível registrar o chamado.") + detalhes);
                         }
-                        var ticket = "";
-                        if (resultado.ticket && resultado.ticket.key) {
-                            ticket = " (" + resultado.ticket.key + ")";
-                        }
+                        var ticket = resultado.ticket && resultado.ticket.key ? " (" + resultado.ticket.key + ")" : "";
                         mensagem.textContent = "Chamado registrado com sucesso" + ticket + ".";
                         mensagem.hidden = false;
                         form.reset();
@@ -475,6 +422,5 @@
         });
     </script>
 </body>
-
 
 </html>

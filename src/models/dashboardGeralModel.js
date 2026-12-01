@@ -48,23 +48,55 @@ function somarMinutosCheio30Dias(email) {
     return database.executar(instrucaoSql, [email]);
 }
 
-// Minutos acumulados nos últimos 30 dias com a fila leve (1 região ocupada) e moderada (2 regiões ocupadas).
-// Usa a view vw_estado_fila_caixa (veja o script SQL de apoio), que conta quantas regiões
-// de cada caixa estavam ocupadas em cada minuto de leitura.
+// Minutos acumulados nos últimos 30 dias em estados leve e moderado.
+// Para cada instante, considera a leitura mais recente de cada sensor do caixa.
 function listarMinutosLeveModerado30Dias(email) {
     var instrucaoSql = `
         SELECT
-            vw_estado_fila_caixa.regioes_ocupadas AS regioesOcupadas,
+            estados.regioesOcupadas AS regioesOcupadas,
             COUNT(*) * ? AS minutos
-        FROM usuario
+        FROM (
+            SELECT
+                snapshots.fk_mercado,
+                snapshots.fk_caixa,
+                snapshots.data_leitura,
+                COUNT(DISTINCT CASE
+                    WHEN leitura_atual.valor_leitura = 1 THEN sensor_atual.fk_regiao_fila
+                END) AS regioesOcupadas
+            FROM (
+                SELECT DISTINCT
+                    sensor.fk_mercado,
+                    sensor.fk_caixa,
+                    leitura.data_leitura
+                FROM sensor
+                    JOIN leitura
+                        ON leitura.fk_sensor = sensor.id_sensor
+                WHERE DATEDIFF(CURDATE(), DATE(leitura.data_leitura)) BETWEEN 0 AND 29
+            ) AS snapshots
+                JOIN sensor AS sensor_atual
+                    ON sensor_atual.fk_mercado = snapshots.fk_mercado
+                    AND sensor_atual.fk_caixa = snapshots.fk_caixa
+                JOIN leitura AS leitura_atual
+                    ON leitura_atual.id_leitura = (
+                        SELECT leitura_anterior.id_leitura
+                        FROM leitura AS leitura_anterior
+                        WHERE leitura_anterior.fk_sensor = sensor_atual.id_sensor
+                            AND leitura_anterior.data_leitura <= snapshots.data_leitura
+                        ORDER BY leitura_anterior.data_leitura DESC, leitura_anterior.id_leitura DESC
+                        LIMIT 1
+                    )
+            GROUP BY
+                snapshots.fk_mercado,
+                snapshots.fk_caixa,
+                snapshots.data_leitura
+        ) AS estados
             JOIN mercado
-                ON mercado.fk_usuario = usuario.id_usuario
-            JOIN vw_estado_fila_caixa
-                ON vw_estado_fila_caixa.fk_mercado = mercado.id_mercado
+                ON mercado.id_mercado = estados.fk_mercado
+            JOIN usuario
+                ON usuario.id_usuario = mercado.fk_usuario
         WHERE usuario.email = ?
-            AND DATEDIFF(CURDATE(), vw_estado_fila_caixa.dia_leitura) BETWEEN 0 AND 29
-            AND vw_estado_fila_caixa.regioes_ocupadas IN (1, 2)
-        GROUP BY vw_estado_fila_caixa.regioes_ocupadas;
+            AND estados.regioesOcupadas IN (1, 2)
+        GROUP BY estados.regioesOcupadas;
     `;
 
     return database.executar(instrucaoSql, [INTERVALO_LEITURA_MINUTOS, email]);
