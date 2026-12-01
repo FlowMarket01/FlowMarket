@@ -6,11 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FlowMarket - Caixas</title>
   <link rel="stylesheet" href="../css/styleDash.css" />
-  <!--<script>
-      if (!sessionStorage.ID_USUARIO) {
-        window.location.replace("login.html");
-      }
-    </script>-->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="/js/sessao.js"></script>
 </head>
@@ -50,53 +45,32 @@
     </div>
 
   </header>
+
   <main class="mainDash">
 
     <!-- Cabeçalho da dashboard -->
     <div class="topoDash">
-
       <div class="tituloDash">
         <h1 id="tituloPeriodo">Filas dos caixas - últimas 24 horas</h1>
-
         <p>
           Mercado Caramico - leituras dos sensores ultrassônicos das zonas de fila
         </p>
       </div>
-      <div class="alerta_kpiDiv" id="alertaCritico">
-        <div class="alertaIcone">!</div>
-
-        <div class="alertaInfo">
-          <span class="alertaLabel">Fila em estado crítico:</span>
-          <strong>Caixa 3</strong>
-        </div>
-
-        <div class="alertaInfo">
-          <span class="alertaLabel">Início:</span>
-          <strong>13h20</strong>
-        </div>
-
-        <a href="#sltCaixas">
-          <button onclick="redirecionar()" class="alertaBotao">
-            Visualizar
-          </button>
-        </a>
-      </div>
-
-
     </div>
-    <p id="dashboardMessage" role="status" aria-live="polite"></p>
-    <section class="sectionKpis">
 
+    <p id="dashboardMessage" role="status" aria-live="polite"></p>
+
+    <!-- KPIs -->
+    <section class="sectionKpis">
       <div class="kpisDiv" id="cardKpi_FilasCaixas">
 
         <div class="cardKpi" id="cardKpi_CaixasFilaCheiaAgora">
           <h3 id="h3_caixasFilaCheiaAgora">
             Caixas com fila cheia agora
           </h3>
-
-          <h1 id="h1_caixasFilaCheiaAgora"></h1>
+          <h1 id="h1_caixasFilaCheiaAgora">--</h1>
           <div class="AlertaElevado">
-            <p id="p_caixasFilaCheiaAgora">Caixa(s) cheio(s): </p>
+            <p id="p_caixasFilaCheiaAgora">Dado indisponível no back end atual</p>
           </div>
         </div>
 
@@ -138,35 +112,6 @@
           <canvas id="graficoBarraCaixaMaiorTempo" class="canvasGrafico"
             aria-label="Gráfico de barras de caixas com maior tempo em fila cheia"></canvas>
         </div>
-
-        <div class="cardKpi" id="cardKpi_terceiraKPI">
-          <h3>
-            Impacto estimado no almento das filas:
-          </h3>
-          <h1>
-            R$ 6,91
-          </h1>
-          <div class="AlertaElevado">
-            <p>gerando uma perda na incidência de compra em 10%</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Área dos gráficos -->
-    <section id="sectionGraficoCaixa" class="sectionDash">
-
-      <div id="cardCaixaMaiorTempo" class="divCard">
-        <h1>Caixas com maior tempo em fila cheia</h1>
-
-        <p id="descricaoCaixaTempo">
-          Minutos acumulados no estado "cheio" nas últimas 24h.
-        </p>
-
-        <div class="chartContainer">
-          <canvas id="graficoBarraCaixaMaiorTempo" class="canvasGrafico"
-            aria-label="Gráfico de barras de caixas com maior tempo em fila cheia"></canvas>
-        </div>
       </div>
 
       <div id="cardCaixaPicoOcupacao" class="divCard">
@@ -175,8 +120,8 @@
         <div id="supCaixaPicoOcupacao" class="supDivSelect">
 
           <p id="descricaoCaixaOcupacao">
-            Estado da fila por hora - vazio, moderado ou cheio. Escolha o
-            caixa para atualizar.
+            Estado da fila por hora. Este gráfico precisa do histórico por hora,
+            que o back end atual ainda não devolve.
           </p>
 
           <select name="caixa" id="sltCaixas">
@@ -235,151 +180,94 @@
   </div>
 
   <script>
-    user_info.innerHTML += `Nome: <br> <label class="dado"> ${sessionStorage.NOME_USUARIO} </label> <br> Email: <br> <label class="dado"> ${sessionStorage.EMAIL_USUARIO} </label> <br> Telefone: <br> <label class="dado"> ${sessionStorage.TELEFONE_USUARIO} <br> <br> </label> <button class="sair" onclick="limparSessao()"> SAIR </button>`
+    // Porteiro da página: sem login, volta para a tela de login
+    if (!sessionStorage.ID_USUARIO) {
+      window.location.replace("login.html");
+    }
+
+    user_info.innerHTML += `Nome: <br> <label class="dado"> ${sessionStorage.NOME_USUARIO} </label> <br> Email: <br> <label class="dado"> ${sessionStorage.EMAIL_USUARIO} </label> <br> Telefone: <br> <label class="dado"> ${sessionStorage.TELEFONE_USUARIO} <br> <br> </label> <button class="sair" onclick="limparSessao()"> SAIR </button>`;
+
+    var usuarioId = sessionStorage.ID_USUARIO;
+
+    // ===== Funções auxiliares =====
 
     function perfil() {
-      let painel = document.getElementById("user_info")
-      if (painel.className == "user_info closed") {
-        painel.className = "user_info open"
-      }
-      else {
-        painel.className = "user_info closed"
-      }
-    }
-    const MAPA_NIVEL = {
-      vazio: 0,
-      leve: 1,
-      moderado: 2,
-      cheio: 3,
-    };
-
-    let estadosFila = ["Vazio", "Leve", "Moderado", "Cheio"];
-    let caixasRanking = [];
-    let caixaSeries = {};
-
-
-    function gerarJanela24Horas() {
-      const horaAtual = new Date();
-      horaAtual.setMinutes(0, 0, 0);
-
-      const inicioJanela = new Date(horaAtual.getTime() - 23 * 3600000);
-      const rotulos = [];
-      const timestampsSlots = [];
-
-      for (let i = 0; i < 24; i++) {
-        const slot = new Date(inicioJanela.getTime() + i * 3600000);
-        timestampsSlots.push(slot.getTime());
-        rotulos.push(String(slot.getHours()).padStart(2, "0") + "h");
-      }
-
-      return { rotulos, timestampsSlots };
+      var painel = document.getElementById("user_info");
+      painel.className = painel.className == "user_info closed" ? "user_info open" : "user_info closed";
     }
 
-    /**/
-    function montarSeriesPorHora(ranking, historico, timestampsSlots) {
-      const series = {};
-      const agoraMs = Date.now();
-
-      for (let i = 0; i < ranking.length; i++) {
-        series[ranking[i].identificacao] = new Array(24).fill(0);
-      }
-
-      for (let i = 0; i < historico.length; i++) { /*Por exemplo: i = historico[3] -> Nessa posicao vai tá cheio, vazio etc*/
-        const registro = historico[i];
-        const nomeCaixa = registro.identificacao;
-
-        if (!series[nomeCaixa]) {
-          series[nomeCaixa] = new Array(24).fill(0);
-        }
-
-        const nivelNumerico = MAPA_NIVEL[registro.nivel?.toLowerCase()] || 0;
-        const inicioEvento = new Date(registro.inicio).getTime();
-        let fimEvento;
-
-        if (registro.fim) {
-          fimEvento = new Date(registro.fim).getTime();
-        } else {
-          fimEvento = agoraMs;
-        }
-        for (let s = 0; s < 24; s++) {/*Aqui vai medir se o evento lá em cima engloba esse horário*/
-          const inicioSlot = timestampsSlots[s];
-          const fimSlot = inicioSlot + 3600000;
-
-          if (inicioEvento < fimSlot && fimEvento > inicioSlot) {
-            if (nivelNumerico > series[nomeCaixa][s]) {
-              series[nomeCaixa][s] = nivelNumerico;
-            }
-          }
-        }
-      }
-
-      return series;
+    function suporteForm() {
+      document.getElementById("supportCover").style.display = "flex";
     }
 
-    /**/
+    function fecharCover(event) {
+      if (event.target === event.currentTarget) {
+        document.getElementById("supportCover").style.display = "none";
+      }
+    }
 
+    function mostrarMensagem(texto) {
+      document.getElementById("dashboardMessage").textContent = texto;
+    }
 
-    let tooltipMarca = {
+    // Transforma minutos em texto, ex.: 75 vira "1h 15min"
+    function formatarMinutos(total) {
+      var horas = Math.floor(total / 60);
+      var minutos = total % 60;
+      return horas + "h " + String(minutos).padStart(2, "0") + "min";
+    }
+
+    // Chama uma rota do back end e devolve o JSON. Lança erro com a mensagem do servidor, se houver.
+    async function buscarDados(url) {
+      var resposta = await fetch(url);
+      var corpo = null;
+      try {
+        corpo = await resposta.json();
+      } catch (erro) {
+        corpo = null;
+      }
+      if (!resposta.ok) {
+        throw new Error((corpo && corpo.mensagem) || "Erro " + resposta.status + " ao buscar dados.");
+      }
+      return corpo;
+    }
+
+    // ===== Estilos =====
+
+    var tooltipMarca = {
       backgroundColor: "#0F4C3A",
       titleFont: { family: "'Poppins', sans-serif", weight: 600, size: 12 },
       bodyFont: { family: "'Poppins', sans-serif", weight: 400, size: 12 },
       padding: 10,
       cornerRadius: 8,
-      displayColors: false,
+      displayColors: false
     };
 
-    let escalaContagem = {
+    var escalaContagem = {
       beginAtZero: true,
       ticks: { precision: 0 },
       grid: { color: "rgba(15, 76, 58, 0.08)" },
-      border: { display: false },
+      border: { display: false }
     };
 
-    let escalaCategorica = {
+    var escalaCategorica = {
       grid: { display: false },
-      border: { display: false },
+      border: { display: false }
     };
 
-    let graficoBarraCaixa = new Chart(graficoBarraCaixaMaiorTempo, {
+    // ===== Gráfico 1: caixas com maior tempo em fila cheia (barras, últimas 24 h) =====
+
+    var graficoBarraCaixa = new Chart(document.getElementById("graficoBarraCaixaMaiorTempo"), {
       type: "bar",
       data: {
         labels: [],
-        datasets: [
-          {
-            data: [],
-            backgroundColor: "#0F4C3A",
-            borderRadius: { topLeft: 6, topRight: 6 },
-            maxBarThickness: 42,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: tooltipMarca,
-        },
-        scales: { x: escalaCategorica, y: escalaContagem },
-      },
-    });
-
-    let graficoLinhaCaixa = new Chart(graficoLinhaCaixaPicoOcupacao, {
-      type: "line",
-      data: {
-        labels: [],
-        datasets: [
-          {
-            data: [],
-            borderColor: "#6AAE48",
-            backgroundColor: "rgba(106, 174, 72, 0.10)",
-            borderWidth: 2,
-            fill: true,
-            stepped: true,
-            pointRadius: 0,
-            pointHitRadius: 12,
-          },
-        ],
+        datasets: [{
+          label: "Minutos em fila cheia",
+          data: [],
+          backgroundColor: "#0F4C3A",
+          borderRadius: { topLeft: 6, topRight: 6 },
+          maxBarThickness: 42
+        }]
       },
       options: {
         responsive: true,
@@ -389,90 +277,137 @@
           tooltip: Object.assign({}, tooltipMarca, {
             callbacks: {
               label: function (contexto) {
-                return " Estado: " + estadosFila[contexto.parsed.y];
-              },
-            },
-          }),
+                return " " + Math.round(contexto.parsed.y) + " min em fila cheia";
+              }
+            }
+          })
+        },
+        scales: { x: escalaCategorica, y: escalaContagem }
+      }
+    });
+
+    // ===== Gráfico de linha por hora (ainda sem dados no back end) =====
+
+    var graficoLinhaCaixa = new Chart(document.getElementById("graficoLinhaCaixaPicoOcupacao"), {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{
+          data: [],
+          borderColor: "#6AAE48",
+          backgroundColor: "rgba(106, 174, 72, 0.10)",
+          borderWidth: 2,
+          fill: true,
+          stepped: true,
+          pointRadius: 0,
+          pointHitRadius: 12
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: tooltipMarca
         },
         scales: {
           x: escalaCategorica,
-          y: {
-            min: 0,
-            max: 3,
-            ticks: {
-              callback: function (valor) {
-                return estadosFila[valor];
-              },
-            },
-            border: { display: false },
-          },
-        },
-      },
+          y: { min: 0, max: 3, border: { display: false } }
+        }
+      }
     });
 
-    /*COLOCA OS DADOS NA DASH */
-    async function carregarDashboard() {
-      const usuarioId = sessionStorage.ID_USUARIO || 1;
+    // ===== Carregamento =====
+
+    // Preenche o seletor de caixas com o ranking recebido
+    function preencherSeletor(ranking) {
+      var seletor = document.getElementById("sltCaixas");
+      seletor.innerHTML = "";
+      ranking.forEach(function (caixa) {
+        var opcao = document.createElement("option");
+        opcao.value = caixa.identificacao;
+        opcao.textContent = caixa.identificacao;
+        seletor.appendChild(opcao);
+      });
+    }
+
+    async function carregarCaixas() {
+      mostrarMensagem("Carregando dados...");
 
       try {
-        const resposta = await fetch(`/dashboard/caixas/dados?usuarioId=${usuarioId}`);
+        var dados = await buscarDados("/dashboard/caixas/dados?usuarioId=" + usuarioId);
+        var ranking = dados.ranking || [];
 
-        if (!resposta.ok) {
-          throw new Error(`Erro HTTP ${resposta.status} ao buscar dados dos caixas.`);
-        }
-
-        const dados = await resposta.json();
-        caixasRanking = dados.ranking || [];
-
-        const caixaAnterior = sltCaixas.value;
-        sltCaixas.innerHTML = "";
-        for (let i = 0; i < caixasRanking.length; i++) {
-          const nome = caixasRanking[i].identificacao;
-          sltCaixas.innerHTML += `<option value="${nome}">${nome}</option>`;
-        }
-        if (caixaAnterior && caixasRanking.some((c) => c.identificacao === caixaAnterior)) {
-          sltCaixas.value = caixaAnterior;
-        }
-
-        const { rotulos, timestampsSlots } = gerarJanela24Horas();
-        caixaSeries = montarSeriesPorHora(caixasRanking, dados.historico || [], timestampsSlots);
-
-        graficoBarraCaixa.data.labels = caixasRanking.map((c) => c.identificacao);
-        graficoBarraCaixa.data.datasets[0].data = caixasRanking.map((c) =>
-          Number(c.minutosFilaCheia)
-        );
+        // Gráfico de barras
+        graficoBarraCaixa.data.labels = ranking.map(function (c) { return c.identificacao; });
+        graficoBarraCaixa.data.datasets[0].data = ranking.map(function (c) { return Number(c.minutosFilaCheia); });
         graficoBarraCaixa.update();
 
-        const caixaSelecionado = sltCaixas.value || caixasRanking[0]?.identificacao;
-        graficoLinhaCaixa.data.labels = rotulos;
-        graficoLinhaCaixa.data.datasets[0].data = caixaSeries[caixaSelecionado] || [];
-        graficoLinhaCaixa.update();
+        // KPI: tempo total em fila cheia nas últimas 24 h (soma do ranking)
+        var total = ranking.reduce(function (soma, c) { return soma + Number(c.minutosFilaCheia); }, 0);
+        document.getElementById("h1_tempoTotalFilaCheia").textContent = formatarMinutos(Math.round(total));
 
-        const minutosTotais = Math.round(Number(dados.resumo?.minutosFilaCheia || 0));
-        const horasTotais = Math.floor(minutosTotais / 60);
-        const minutosRestantes = minutosTotais % 60;
-        h1_tempoTotalFilaCheia.textContent =
-          `${horasTotais}h ${String(minutosRestantes).padStart(2, "0")}min`;
+        // Seletor de caixas (o gráfico de linha ainda não tem dados)
+        preencherSeletor(ranking);
+
+        mostrarMensagem("");
       } catch (erro) {
-        console.error("Falha ao alimentar dashboard de caixas:", erro);
+        mostrarMensagem("Erro ao carregar o dashboard de caixas: " + erro.message);
       }
     }
-    /*wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww*/
-    sltCaixas.addEventListener("change", function () {
-      graficoLinhaCaixa.data.datasets[0].data = caixaSeries[sltCaixas.value] || [];
-      graficoLinhaCaixa.update();
+
+    carregarCaixas();
+
+    // ===== Formulário de suporte =====
+
+    document.getElementById("supportForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      var form = event.currentTarget;
+      var nome = form.elements.nome.value.trim();
+      var email = form.elements.email.value.trim();
+      var assuntoSelect = form.elements.assunto;
+      var assunto = assuntoSelect.options[assuntoSelect.selectedIndex].text;
+      var descricao = form.elements.descricao.value.trim();
+      var mensagem = document.getElementById("supportMessage");
+      var botao = form.querySelector(".submitButton");
+
+      mensagem.hidden = true;
+      mensagem.classList.remove("error");
+      botao.disabled = true;
+      botao.textContent = "Enviando...";
+
+      fetch("/serviceDesk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          summary: assunto + " - " + nome,
+          description: "Solicitante: " + nome + "\nAssunto: " + assunto + "\n\n" + descricao,
+          email: email
+        })
+      })
+        .then(function (resposta) {
+          return resposta.json().then(function (resultado) {
+            if (!resposta.ok) {
+              var detalhes = resultado.details ? " " + JSON.stringify(resultado.details) : "";
+              throw new Error((resultado.message || "Não foi possível registrar o chamado.") + detalhes);
+            }
+            var ticket = resultado.ticket && resultado.ticket.key ? " (" + resultado.ticket.key + ")" : "";
+            mensagem.textContent = "Chamado registrado com sucesso" + ticket + ".";
+            mensagem.hidden = false;
+            form.reset();
+          });
+        })
+        .catch(function (erro) {
+          mensagem.textContent = "Erro ao registrar o chamado: " + erro.message;
+          mensagem.classList.add("error");
+          mensagem.hidden = false;
+        })
+        .then(function () {
+          botao.disabled = false;
+          botao.textContent = "Registrar chamado";
+        });
     });
-
-    function redirecionar() {
-      sltCaixas.value = "Caixa 3";
-      graficoLinhaCaixa.data.datasets[0].data = caixaSeries["Caixa 3"] || [];
-      graficoLinhaCaixa.update();
-    }
-
-    window.onload = carregarDashboard;
-
   </script>
 </body>
-
-
 </html>
