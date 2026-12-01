@@ -1,9 +1,5 @@
 var dashboardGeralModel = require("../models/dashboardGeralModel");
 
-var NIVEIS = ["vazio", "leve", "moderado", "cheio"];
-var DIAS_PADRAO = 30;
-var DIAS_MAXIMO = 90;
-
 // Lê o email da URL (?email=...), remove espaços e deixa em minúsculo
 function lerEmail(req) {
     var email = req.query.email ? String(req.query.email).trim().toLowerCase() : "";
@@ -11,65 +7,37 @@ function lerEmail(req) {
     return emailValido ? email : null;
 }
 
-// Lê ?dias=... (padrão 30), aceitando somente inteiros entre 1 e 90
-function lerDias(req) {
-    var dias = req.query.dias === undefined ? DIAS_PADRAO : parseInt(req.query.dias, 10);
-    if (!Number.isInteger(dias) || dias < 1 || dias > DIAS_MAXIMO) {
-        return null;
-    }
-    return dias;
-}
-
 // Arredonda para 1 casa decimal (ex.: 16.666 vira 16.7)
 function arredondar(valor) {
     return Math.round(valor * 10) / 10;
 }
 
-// GET /dashboard/geral/progresso-diario?email=...&dias=30
-// Alimenta o gráfico de linha e o KPI "Média diária de ocupação crítica"
+// GET /dashboard/geral/progresso-diario?email=...
+// Alimenta o gráfico "progresso diário no nível cheio das filas" (últimos 30 dias).
+// Cada item diz: no dia X, o caixa Y ficou Z minutos em estado cheio.
 function buscarProgressoDiario(req, res) {
     var email = lerEmail(req);
-    var dias = lerDias(req);
 
     if (!email) {
         return res.status(400).json({ mensagem: "Informe um email válido." });
     }
-    if (!dias) {
-        return res.status(400).json({ mensagem: "Informe dias entre 1 e 90." });
-    }
 
-    return dashboardGeralModel.buscarProgressoDiario(email, dias)
+    return dashboardGeralModel.listarProgressoDiarioCheio(email)
         .then(function (linhas) {
-            var serie = [];
-            var somaPercentuais = 0;
-            var numeroCaixas = 0;
-
+            var registros = [];
             for (var i = 0; i < linhas.length; i++) {
-                var linha = linhas[i];
-                var percentualBruto = 0;
-                if (linha.minutosDisponiveis > 0) {
-                    percentualBruto = (linha.minutosCheio / linha.minutosDisponiveis) * 100;
-                }
-
-                somaPercentuais += percentualBruto;
-                numeroCaixas = linha.numeroCaixas;
-                serie.push({
-                    dia: linha.dia,
-                    minutosCheio: linha.minutosCheio,
-                    percentual: arredondar(percentualBruto)
+                registros.push({
+                    dia: linhas[i].dia,
+                    idCaixa: linhas[i].idCaixa,
+                    caixa: linhas[i].caixa,
+                    mercado: linhas[i].mercado,
+                    minutosCheio: Number(linhas[i].minutosCheio)
                 });
             }
 
-            var mediaPercentualDiario = 0;
-            if (linhas.length > 0) {
-                mediaPercentualDiario = arredondar(somaPercentuais / linhas.length);
-            }
-
             return res.json({
-                dias: dias,
-                numeroCaixas: numeroCaixas,
-                mediaPercentualDiario: mediaPercentualDiario,
-                serie: serie
+                periodo: "ultimos_30_dias",
+                registros: registros
             });
         })
         .catch(function (erro) {
@@ -78,49 +46,57 @@ function buscarProgressoDiario(req, res) {
         });
 }
 
-// GET /dashboard/geral/tempo-por-estado?email=...&dias=30
-// Alimenta o gráfico de pizza e o KPI "Tempo em estado cheio"
+// GET /dashboard/geral/tempo-por-estado?email=...
+// Alimenta o gráfico "tempo total por estado da fila": acumulado dos últimos 30 dias
+// de cada estado (leve, moderado e cheio).
 function buscarTempoPorEstado(req, res) {
     var email = lerEmail(req);
-    var dias = lerDias(req);
 
     if (!email) {
         return res.status(400).json({ mensagem: "Informe um email válido." });
     }
-    if (!dias) {
-        return res.status(400).json({ mensagem: "Informe dias entre 1 e 90." });
-    }
 
-    return dashboardGeralModel.buscarTempoPorEstado(email, dias)
-        .then(function (linhas) {
-            // Garante os quatro níveis no retorno, mesmo quando algum não tem registros
-            var minutosPorEstado = { vazio: 0, leve: 0, moderado: 0, cheio: 0 };
-            for (var i = 0; i < linhas.length; i++) {
-                if (NIVEIS.indexOf(linhas[i].nivel) !== -1) {
-                    minutosPorEstado[linhas[i].nivel] = Number(linhas[i].minutos) || 0;
+    return Promise.all([
+        dashboardGeralModel.listarMinutosLeveModerado30Dias(email),
+        dashboardGeralModel.somarMinutosCheio30Dias(email)
+    ])
+        .then(function (resultados) {
+            var leveModerado = resultados[0];
+            var cheio = resultados[1];
+
+            // Garante os três estados no retorno, mesmo quando algum não tem registros
+            var minutosPorEstado = { leve: 0, moderado: 0, cheio: 0 };
+
+            // 1 região ocupada = leve, 2 regiões ocupadas = moderado
+            for (var i = 0; i < leveModerado.length; i++) {
+                var regioes = Number(leveModerado[i].regioesOcupadas);
+                if (regioes === 1) {
+                    minutosPorEstado.leve = Number(leveModerado[i].minutos);
+                } else if (regioes === 2) {
+                    minutosPorEstado.moderado = Number(leveModerado[i].minutos);
                 }
             }
 
-            var totalMinutos = 0;
-            for (var j = 0; j < NIVEIS.length; j++) {
-                totalMinutos += minutosPorEstado[NIVEIS[j]];
+            // O cheio vem dos alertas (mesma fonte do progresso diário)
+            if (cheio.length > 0) {
+                minutosPorEstado.cheio = Number(cheio[0].minutos) || 0;
             }
 
-            // Percentual de cada nível sobre o tempo total registrado no período
-            var percentualPorEstado = { vazio: 0, leve: 0, moderado: 0, cheio: 0 };
+            var totalMinutos = minutosPorEstado.leve + minutosPorEstado.moderado + minutosPorEstado.cheio;
+
+            // Percentual de cada estado sobre o tempo total acumulado no período
+            var percentualPorEstado = { leve: 0, moderado: 0, cheio: 0 };
             if (totalMinutos > 0) {
-                for (var k = 0; k < NIVEIS.length; k++) {
-                    var nivel = NIVEIS[k];
-                    percentualPorEstado[nivel] = arredondar((minutosPorEstado[nivel] / totalMinutos) * 100);
-                }
+                percentualPorEstado.leve = arredondar((minutosPorEstado.leve / totalMinutos) * 100);
+                percentualPorEstado.moderado = arredondar((minutosPorEstado.moderado / totalMinutos) * 100);
+                percentualPorEstado.cheio = arredondar((minutosPorEstado.cheio / totalMinutos) * 100);
             }
 
             return res.json({
-                dias: dias,
+                periodo: "ultimos_30_dias",
                 minutosPorEstado: minutosPorEstado,
                 percentualPorEstado: percentualPorEstado,
-                totalMinutos: totalMinutos,
-                mediaCheioPorDiaMinutos: arredondar(minutosPorEstado.cheio / dias)
+                totalMinutos: totalMinutos
             });
         })
         .catch(function (erro) {
@@ -129,53 +105,7 @@ function buscarTempoPorEstado(req, res) {
         });
 }
 
-// GET /dashboard/geral/caixa-mais-cheio?email=...&dias=30
-// Alimenta o KPI "Caixa mais cheio". Retorna null se não houver registros de cheio.
-function buscarCaixaMaisCheio(req, res) {
-    var email = lerEmail(req);
-    var dias = lerDias(req);
-
-    if (!email) {
-        return res.status(400).json({ mensagem: "Informe um email válido." });
-    }
-    if (!dias) {
-        return res.status(400).json({ mensagem: "Informe dias entre 1 e 90." });
-    }
-
-    return Promise.all([
-        dashboardGeralModel.buscarMinutosCheioPorCaixa(email, dias),
-        dashboardGeralModel.buscarDiasComCheioPorCaixa(email, dias)
-    ])
-        .then(function (resultados) {
-            var ranking = resultados[0];
-            var diasPorCaixa = resultados[1];
-
-            if (ranking.length === 0) {
-                return res.json(null);
-            }
-
-            var topo = ranking[0];
-            var diasComRegistro = 0;
-            for (var i = 0; i < diasPorCaixa.length; i++) {
-                if (diasPorCaixa[i].idCaixa === topo.idCaixa) {
-                    diasComRegistro = Number(diasPorCaixa[i].diasComRegistro) || 0;
-                }
-            }
-
-            return res.json({
-                identificacao: topo.identificacao,
-                minutosEmCheio: topo.minutosEmCheio,
-                diasComRegistro: diasComRegistro
-            });
-        })
-        .catch(function (erro) {
-            console.error("Erro ao buscar caixa mais cheio:", erro);
-            return res.status(500).json({ mensagem: "Não foi possível carregar o caixa mais cheio." });
-        });
-}
-
 module.exports = {
-    buscarProgressoDiario,
-    buscarTempoPorEstado,
-    buscarCaixaMaisCheio
+    buscarProgressoDiario: buscarProgressoDiario,
+    buscarTempoPorEstado: buscarTempoPorEstado
 };

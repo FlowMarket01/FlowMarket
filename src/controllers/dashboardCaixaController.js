@@ -1,36 +1,43 @@
-var dashboardCaixaModel = require("../models/dashboardCaixaModel"); 
+var dashboardCaixaModel = require("../models/dashboardCaixaModel");
 
-var PERIODOS_VALIDOS = [1, 3, 7, 30]; 
+// GET /dashboard/caixas/dados?usuarioId=1
+// Alimenta o gráfico de barras "caixas com maior tempo de fila cheia" (últimas 24 horas)
+function buscarDados(req, res) {
+    var usuarioId = Number(req.query.usuarioId);
 
-function buscarDados(req, res) { 
-    var usuarioId = Number(req.query.usuarioId); 
-    var dias = req.query.dias === undefined ? 1 : Number(req.query.dias); 
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+        return res.status(400).json({ mensagem: "Informe um usuarioId válido." });
+    }
 
-    if (!Number.isInteger(usuarioId) || usuarioId <= 0) { 
-        return res.status(400).json({ mensagem: "Informe um usuarioId válido." }); 
-    } 
- 
+    return dashboardCaixaModel.listarMinutosCheio24h(usuarioId)
+        .then(function (linhas) {
+            if (linhas.length === 0) {
+                return res.status(404).json({ mensagem: "Nenhum caixa encontrado para este usuário." });
+            }
 
-    // Os períodos permitidos limitam o valor usado na consulta SQL. 
-    if (!PERIODOS_VALIDOS.includes(dias)) { 
-        return res.status(400).json({ mensagem: "O período deve ser 1, 3, 7 ou 30 dias." }); 
-    } 
- 
+            // A consulta já devolve do caixa com mais minutos para o com menos.
+            // SUM chega do MySQL como texto, por isso a conversão para número.
+            var ranking = [];
+            for (var i = 0; i < linhas.length; i++) {
+                ranking.push({
+                    idCaixa: linhas[i].idCaixa,
+                    identificacao: linhas[i].identificacao,
+                    mercado: linhas[i].mercado,
+                    minutosFilaCheia: Number(linhas[i].minutosFilaCheia)
+                });
+            }
 
-    return dashboardCaixaModel.buscarDados(usuarioId, dias) 
-        .then(function (dados) { 
-            if (!dados.mercado) { 
-                return res.status(404).json({ mensagem: "Nenhum mercado encontrado para este usuário." }); 
-            } 
-            return res.json(dados); 
-        }) 
-        .catch(function (erro) { 
-            console.error("Erro ao buscar dados do dashboard de caixas:", erro); 
-            return res.status(500).json({ mensagem: "Não foi possível carregar os dados do dashboard." }); 
-        }); 
-} 
+            return res.json({
+                periodo: "ultimas_24_horas",
+                ranking: ranking
+            });
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar caixas com maior tempo de fila cheia:", erro);
+            return res.status(500).json({ mensagem: "Não foi possível carregar os dados do dashboard." });
+        });
+}
 
- 
-module.exports = { 
-    buscarDados: buscarDados 
-}; 
+module.exports = {
+    buscarDados: buscarDados
+};
