@@ -1,26 +1,31 @@
 var database = require("../database/config");
 
-function buscarMaiorTempoFila(email) {
-    // Retorna cada caixa do mercado do usuário (identificado pelo email)
-    // com o total de minutos em que a fila esteve cheia, do maior para o menor.
+// Minutos em estado cheio de cada caixa do usuário nas últimas 24 horas.
+// A tabela alerta guarda a data (DATE) e a duração em minutos de cada alerta de fila cheia,
+// então a janela de 24 horas é aproximada por "hoje e ontem" (DATEDIFF entre 0 e 1 dia).
+// O LEFT JOIN mantém na lista os caixas sem nenhum alerta (0 minutos).
+function listarMinutosCheio24h(usuarioId) {
     var instrucaoSql = `
         SELECT
-            caixa.idCaixa,
-            caixa.identificacao,
-            CAST(SUM(TIMESTAMPDIFF(MINUTE, estadoFila.inicio, COALESCE(estadoFila.fim, NOW()))) AS UNSIGNED) AS minutosEmCheio
-        FROM usuario
-        JOIN mercado ON mercado.fk_idUsuario = usuario.idUsuario
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado
-        JOIN estadoFila ON estadoFila.idCaixa = caixa.idCaixa
-        WHERE usuario.email = ?
-            AND estadoFila.nivel = 'cheio'
-        GROUP BY caixa.idCaixa, caixa.identificacao
-        ORDER BY minutosEmCheio DESC;
+            caixa.id_caixa AS idCaixa,
+            caixa.descricao AS identificacao,
+            mercado.nome_fantasia AS mercado,
+            IFNULL(SUM(alerta.duracao), 0) AS minutosFilaCheia
+        FROM mercado
+            JOIN caixa
+                ON caixa.fk_mercado = mercado.id_mercado
+            LEFT JOIN alerta
+                ON alerta.fk_caixa = caixa.id_caixa
+                AND alerta.fk_mercado = caixa.fk_mercado
+                AND DATEDIFF(CURDATE(), alerta.data_alerta) BETWEEN 0 AND 1
+        WHERE mercado.fk_usuario = ?
+        GROUP BY caixa.id_caixa, caixa.descricao, mercado.nome_fantasia
+        ORDER BY minutosFilaCheia DESC, caixa.id_caixa;
     `;
 
-    return database.executar(instrucaoSql, [email]);
+    return database.executar(instrucaoSql, [usuarioId]);
 }
 
 module.exports = {
-    buscarMaiorTempoFila
+    listarMinutosCheio24h: listarMinutosCheio24h
 };
