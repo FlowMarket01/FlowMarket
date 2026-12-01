@@ -8,8 +8,4 @@ router.get("/maior-tempo-fila", function (req, res) {
     dashboardController.buscarMaiorTempoFila(req, res);
 });
 
-router.get("/qtd-caixa-cheio", function (req, res) {
-    dashboardCaixaController.buscarQtdCaixaCheio(req, res);
-})
-
 module.exports = router;
