@@ -35,7 +35,7 @@ app.use("/", indexRouter);
 app.use("/usuarios", usuariosRouter)
 app.use("/serviceDesk", serviceDesk)
 app.use("/dashboard/caixas", dashboardCaixaRouter);
-app.use("/kpi/caixa", kpiCaixaRouter)
+app.use("/kpi-caixa", kpiCaixaRouter)
 app.use("/alerta", alertaRouter);
 app.use("/dashboard/geral/kpis", dashboardGeralKpiRouter);
 app.use("/dashboard/geral", dashboardGeralRouter);

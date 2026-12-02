@@ -1,38 +1,61 @@
-var dashboardCaixaModel = require("../models/kpiCaixaModel");
+var kpiCaixaModel = require("../models/kpiCaixaModel");
 
-function buscarQtdCaixaCheio(req, res) {
+function consultarQtdCaixaCheio(email) {
+    var email = req.query.email;
 
-    return kpiCaixaModel.buscarQtdCaixaCheio(email)
+    return kpiCaixaModel.consultarQtdCaixaCheio(email)
         .then(function (resultado) {
-            let quantidade = resultado.length;
+            if (resultado.length === 0) {
+                return res.status(404).json({ mensagem: "Nenhum caixa encontrado para este usuário." });
+            }
 
-            res.json({
-                quantidade: quantidade,
-                caixas: resultado
+            var resultadoConsulta = [];
+            for (var i = 0; i < resultado.length; i++) {
+                resultadoConsulta.push({
+                    id_caixa: resultado[i].id_caixa,
+                    descricao: resultado[i].descricao
+                });
+            }
+
+            return res.json({
+                periodo: "ultimas_24_horas",
+                resultadoConsulta: resultadoConsulta
             });
         })
         .catch(function (erro) {
-            console.error("Erro ao buscar quantidade de caixas em cheios:", erro);
-            return res.status(500).json({ mensagem: "Não foi possível carregar a quantidade de caixas cheios." });
+            console.error("Erro ao buscar cquantidade de caixas com fila cheia:", erro);
+            return res.status(500).json({ mensagem: "Não foi possível carregar os dados do dashboard." });
         });
 }
 
-function buscarTempoTotalCheio(req, res) {
+function consultarImpactoEstimado(email) {
+    var email = req.query.email;
 
-    return kpiCaixaModel.buscarTempoTotalCheio(email)
+    return kpiCaixaModel.consultarImpactoEstimado(email)
         .then(function (resultado) {
-            
-            res.json({
-                tempo: resultado
+            if (resultado.length === 0) {
+                return res.status(404).json({ mensagem: "Nenhum caixa encontrado para este usuário." });
+            }
+
+            var resultadoConsulta = [];
+            for (var i = 0; i < resultado.length; i++) {
+                resultadoConsulta.push({
+                    id_caixa: resultado[i].id_caixa,
+                    descricao: resultado[i].descricao
+                });
+            }
+
+            return res.json({
+                periodo: "ultimas_24_horas",
+                resultadoConsulta: resultadoConsulta
             });
         })
         .catch(function (erro) {
-            console.error("Erro ao buscar quantidade de caixas em cheios:", erro);
-            return res.status(500).json({ mensagem: "Não foi possível carregar a quantidade de caixas cheios." });
+            console.error("Erro ao buscar cquantidade de caixas com fila cheia:", erro);
+            return res.status(500).json({ mensagem: "Não foi possível carregar os dados do dashboard." });
         });
 }
 
 module.exports = {
-    buscarQtdCaixaCheio,
-    buscarTempoTotalCheio
-}
+    consultarQtdCaixaCheio
+};
