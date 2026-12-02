@@ -164,13 +164,15 @@ body{
 .cardKpi h3{
     color: #b4b4b4;
     font-weight: 400;
-    margin: 0 0 5px 0;
+    margin: 5px 0 5px 0px;
 }
 
 
 .cardKpi h1{
     color: #0F4C3A;
-    margin: 5px 0 0 0;
+    margin: 5px 0 0 0px;
+        font-size: 2vw;
+
 }
 
 
