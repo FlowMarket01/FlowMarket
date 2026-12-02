@@ -1,12 +1,13 @@
 var mysql = require("mysql2");
 
 // CONEXÃO DO BANCO MYSQL SERVER
+// CONEXÃO DO BANCO MYSQL SERVER (os valores vêm do .env)
 var mySqlConfig = {
-    host: "localhost",
-    database: "flowmarket", // confirme o nome exato do seu banco
-    user: "flowmarket_api", // troque de 'root' para 'flowmarket_api'
-    password: "1408Tech!",
-    port: 3306
+    host: process.env.DB_HOST,
+    database: process.env.DB_DATABASE,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT
 };
 
 function executar(instrucao, valores) {
