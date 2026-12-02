@@ -49,6 +49,7 @@
         </div>
 
         <p id="dashboardMessage" role="status" aria-live="polite"></p>
+        <p id="kpiMessage" role="status" aria-live="polite"></p>
 
         <!-- KPIs -->
         <section class="sectionKpis">
@@ -68,7 +69,7 @@
                 <div class="cardKpi" id="cardKpi_TempoTotal">
                     <h3>Tempo em estado cheio</h3>
                     <h1 id="kpi_tempoTotalValor">--</h1>
-                    <h3>Acumulado nos últimos 30 dias</h3>
+                    <h3 id="kpi_tempoTotalVariacao" style="display: none;"></h3>
                 </div>
             </div>
         </section>
@@ -421,6 +422,125 @@
                 });
         });
     </script>
+
+
+    <script>
+        // KPIs da Visão Geral (dashboardGeral.html)
+        // Preenche os 3 cards do topo com UMA chamada a /dashboard/geral/kpis.
+        //
+        // Tudo fica dentro de uma função anônima que se executa sozinha (IIFE): nenhum nome daqui
+        // vira global, então não há como colidir com as funções do script principal da página,
+        // e este arquivo também não depende de nada que esteja lá.
+        (function () {
+            var emailUsuario = sessionStorage.EMAIL_USUARIO;
+
+            // ===== Funções auxiliares (cópias próprias, de propósito) =====
+
+            function doisDigitos(numero) {
+                return String(numero).padStart(2, "0");
+            }
+
+            // Transforma minutos em texto, ex.: 75 vira "1h 15min"
+            function formatarDuracao(totalMinutos) {
+                var horas = Math.floor(totalMinutos / 60);
+                var minutos = totalMinutos % 60;
+                return horas + "h " + doisDigitos(minutos) + "min";
+            }
+
+            // 25.5 vira "25,5%"
+            function formatarPercentual(valor) {
+                return String(valor).replace(".", ",") + "%";
+            }
+
+            // Chama a rota dos KPIs. Lança erro com a mensagem do servidor, se houver.
+            async function buscarKpis() {
+                var resposta = await fetch("/dashboard/geral/kpis?email=" + encodeURIComponent(emailUsuario));
+                var corpo = null;
+                try {
+                    corpo = await resposta.json();
+                } catch (erro) {
+                    corpo = null;
+                }
+                if (!resposta.ok) {
+                    throw new Error((corpo && corpo.mensagem) || "Erro " + resposta.status + " ao buscar os KPIs.");
+                }
+                return corpo;
+            }
+
+            // ===== Preenchimento dos cards =====
+
+            // KPI 1: média de tempo em cheio por dia
+            function preencherMediaDiaria(minutosPorDia) {
+                document.getElementById("kpi_mediaDiariaValor").textContent = formatarDuracao(minutosPorDia);
+            }
+
+            // KPI 2: caixa mais cheio (a resposta traz null quando não há nenhum alerta no período)
+            function preencherCaixaMaisCheio(caixa) {
+                var nome = document.getElementById("kpi_caixaMaisCheioNome");
+                var dias = document.getElementById("kpi_caixaMaisCheioDias");
+
+                if (caixa === null) {
+                    nome.textContent = "--";
+                    dias.textContent = "-- dias com registros de estado cheio";
+                    return;
+                }
+
+                var palavraDias = caixa.diasComRegistro === 1 ? "dia" : "dias";
+                nome.textContent = caixa.nome;
+                dias.textContent = caixa.diasComRegistro + " " + palavraDias + " com registros de estado cheio";
+            }
+
+            // KPI 3: tempo acumulado + comparação com o período anterior
+            // (variacaoPercentual vem null quando o período anterior não tem registros: a linha fica escondida)
+            function preencherTempoTotal(tempoCheio) {
+                document.getElementById("kpi_tempoTotalValor").textContent = formatarDuracao(tempoCheio.minutosAtual);
+
+                var linha = document.getElementById("kpi_tempoTotalVariacao");
+                var variacao = tempoCheio.variacaoPercentual;
+
+                if (variacao === null) {
+                    linha.style.display = "none";
+                    return;
+                }
+
+                if (variacao > 0) {
+                    // Mais tempo em fila cheia é pior: vermelho
+                    linha.textContent = "▲ " + formatarPercentual(variacao) + " acima do período anterior";
+                    linha.style.color = "#D00000";
+                } else if (variacao < 0) {
+                    // Menos tempo em fila cheia é melhor: verde
+                    linha.textContent = "▼ " + formatarPercentual(Math.abs(variacao)) + " abaixo do período anterior";
+                    linha.style.color = "#6AAE48";
+                } else {
+                    linha.textContent = "Igual ao período anterior";
+                    linha.style.color = "";
+                }
+                linha.style.display = "";
+            }
+
+            // ===== Carregamento =====
+
+            async function carregarKpis() {
+                // Sem e-mail na sessão, a página principal já mostra "Sessão expirada"
+                if (!emailUsuario) {
+                    return;
+                }
+
+                try {
+                    var kpis = await buscarKpis();
+                    preencherMediaDiaria(kpis.mediaCheioPorDiaMinutos);
+                    preencherCaixaMaisCheio(kpis.caixaMaisCheio);
+                    preencherTempoTotal(kpis.tempoCheio);
+                } catch (erro) {
+                    console.error("Erro ao carregar os KPIs:", erro);
+                    document.getElementById("kpiMessage").textContent = "Erro ao carregar os KPIs: " + erro.message;
+                }
+            }
+
+            carregarKpis();
+        })();
+    </script>
+
 </body>
 
 </html>

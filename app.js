@@ -22,6 +22,7 @@ var dashboardCaixaRouter = require("./src/routes/DashboardCaixa");
 var kpiCaixaRouter = require("./src/routes/kpiCaixa")
 var alertaRouter = require("./src/routes/alerta");
 var dashboardGeralRouter = require("./src/routes/dashboardGeral");
+var dashboardGeralKpiRouter = require("./src/routes/dashboardGeralKpi");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -29,12 +30,14 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.use(cors());
 
+
 app.use("/", indexRouter);
 app.use("/usuarios", usuariosRouter)
 app.use("/serviceDesk", serviceDesk)
 app.use("/dashboard/caixas", dashboardCaixaRouter);
 app.use("/kpi-caixa", kpiCaixaRouter)
 app.use("/alerta", alertaRouter);
+app.use("/dashboard/geral/kpis", dashboardGeralKpiRouter);
 app.use("/dashboard/geral", dashboardGeralRouter);
 
 app.listen(PORTA_APP, function () {
