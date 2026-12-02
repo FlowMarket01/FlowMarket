@@ -86,7 +86,7 @@
 
         <div class="cardKpi" id="cardKpi_terceiraKPI">
           <h3>
-            Impacto estimado no almento das filas:
+            Impacto estimado no aumento das filas:
           </h3>
           <h1>
             R$ 6,91
@@ -120,8 +120,8 @@
         <div id="supCaixaPicoOcupacao" class="supDivSelect">
 
           <p id="descricaoCaixaOcupacao">
-            Estado da fila por hora. Este gráfico precisa do histórico por hora,
-            que o back end atual ainda não devolve.
+            Estado da fila por hora - vazio, leve, moderado ou cheio. Escolha o
+            caixa para atualizar.
           </p>
 
           <select name="caixa" id="sltCaixas">
@@ -189,6 +189,16 @@
 
     var usuarioId = sessionStorage.ID_USUARIO;
 
+    var MAPA_NIVEL = {
+      vazio: 0,
+      leve: 1,
+      moderado: 2,
+      cheio: 3
+    };
+
+    var estadosFila = ["Vazio", "Leve", "Moderado", "Cheio"];
+    var caixaSeries = {};
+
     // ===== Funções auxiliares =====
 
     function perfil() {
@@ -210,14 +220,12 @@
       document.getElementById("dashboardMessage").textContent = texto;
     }
 
-    // Transforma minutos em texto, ex.: 75 vira "1h 15min"
     function formatarMinutos(total) {
       var horas = Math.floor(total / 60);
       var minutos = total % 60;
       return horas + "h " + String(minutos).padStart(2, "0") + "min";
     }
 
-    // Chama uma rota do back end e devolve o JSON. Lança erro com a mensagem do servidor, se houver.
     async function buscarDados(url) {
       var resposta = await fetch(url);
       var corpo = null;
@@ -230,6 +238,65 @@
         throw new Error((corpo && corpo.mensagem) || "Erro " + resposta.status + " ao buscar dados.");
       }
       return corpo;
+    }
+
+    // Gera os 24 slots de hora encerrando na hora atual
+    function gerarJanela24Horas() {
+      var horaAtual = new Date();
+      horaAtual.setMinutes(0, 0, 0);
+
+      var inicioJanela = new Date(horaAtual.getTime() - 23 * 3600000);
+      var rotulos = [];
+      var timestampsSlots = [];
+
+      for (var i = 0; i < 24; i++) {
+        var slot = new Date(inicioJanela.getTime() + i * 3600000);
+        timestampsSlots.push(slot.getTime());
+        rotulos.push(String(slot.getHours()).padStart(2, "0") + "h");
+      }
+
+      return { rotulos: rotulos, timestampsSlots: timestampsSlots };
+    }
+
+    // Agrupa as leituras da view por caixa e por hora, mantendo o maior nível daquela hora
+    function montarSeriesPorHora(ranking, historico, timestampsSlots) {
+      var series = {};
+
+      for (var i = 0; i < ranking.length; i++) {
+        series[ranking[i].identificacao] = new Array(24).fill(0);
+      }
+
+      for (var i = 0; i < historico.length; i++) {
+        var registro = historico[i];
+        var nomeCaixa = registro.identificacao;
+
+        if (!series[nomeCaixa]) {
+          series[nomeCaixa] = new Array(24).fill(0);
+        }
+
+        var chaveNivel = registro.nivel ? registro.nivel.toLowerCase() : "vazio";
+        var nivelNumerico = MAPA_NIVEL[chaveNivel] !== undefined ? MAPA_NIVEL[chaveNivel] : 0;
+        var instanteLeitura = new Date(registro.inicio).getTime();
+
+        for (var s = 0; s < 24; s++) {
+          var inicioSlot = timestampsSlots[s];
+          var fimSlot = inicioSlot + 3600000;
+
+          if (instanteLeitura >= inicioSlot && instanteLeitura < fimSlot) {
+            if (nivelNumerico > series[nomeCaixa][s]) {
+              series[nomeCaixa][s] = nivelNumerico;
+            }
+            break;
+          }
+        }
+      }
+
+      return series;
+    }
+
+    function atualizarGraficoLinha(nomeCaixa) {
+      graficoLinhaCaixa.data.datasets[0].data = caixaSeries[nomeCaixa] || new Array(24).fill(0);
+      graficoLinhaCaixa.update();
     }
 
     // ===== Estilos =====
@@ -286,7 +353,7 @@
       }
     });
 
-    // ===== Gráfico de linha por hora (ainda sem dados no back end) =====
+    // ===== Gráfico 2: pico de ocupação por caixa (linha, últimas 24 h) =====
 
     var graficoLinhaCaixa = new Chart(document.getElementById("graficoLinhaCaixaPicoOcupacao"), {
       type: "line",
@@ -308,31 +375,48 @@
         maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
-          tooltip: tooltipMarca
+          tooltip: Object.assign({}, tooltipMarca, {
+            callbacks: {
+              label: function (contexto) {
+                return " Estado: " + estadosFila[contexto.parsed.y];
+              }
+            }
+          })
         },
         scales: {
           x: escalaCategorica,
-          y: { min: 0, max: 3, border: { display: false } }
+          y: {
+            min: 0,
+            max: 3,
+            ticks: {
+              stepSize: 1,
+              callback: function (valor) {
+                return estadosFila[valor];
+              }
+            },
+            border: { display: false }
+          }
         }
       }
     });
 
-    function consultarKpiCaixaCheio(email) {
-      
-    }
-
     // ===== Carregamento =====
 
-    // Preenche o seletor de caixas com o ranking recebido
     function preencherSeletor(ranking) {
       var seletor = document.getElementById("sltCaixas");
+      var caixaAnterior = seletor.value;
       seletor.innerHTML = "";
+
       ranking.forEach(function (caixa) {
         var opcao = document.createElement("option");
         opcao.value = caixa.identificacao;
         opcao.textContent = caixa.identificacao;
         seletor.appendChild(opcao);
       });
+
+      if (caixaAnterior && ranking.some(function (c) { return c.identificacao === caixaAnterior; })) {
+        seletor.value = caixaAnterior;
+      }
     }
 
     async function carregarCaixas() {
@@ -341,24 +425,36 @@
       try {
         var dados = await buscarDados("/dashboard/caixas/dados?usuarioId=" + usuarioId);
         var ranking = dados.ranking || [];
+        var historico = dados.historico || [];
 
         // Gráfico de barras
         graficoBarraCaixa.data.labels = ranking.map(function (c) { return c.identificacao; });
         graficoBarraCaixa.data.datasets[0].data = ranking.map(function (c) { return Number(c.minutosFilaCheia); });
         graficoBarraCaixa.update();
 
-        // KPI: tempo total em fila cheia nas últimas 24 h (soma do ranking)
+        // KPI: tempo total em fila cheia nas últimas 24 h
         var total = ranking.reduce(function (soma, c) { return soma + Number(c.minutosFilaCheia); }, 0);
         document.getElementById("h1_tempoTotalFilaCheia").textContent = formatarMinutos(Math.round(total));
 
-        // Seletor de caixas (o gráfico de linha ainda não tem dados)
+        // Seletor de caixas + gráfico de linhas
         preencherSeletor(ranking);
+
+        var janela = gerarJanela24Horas();
+        caixaSeries = montarSeriesPorHora(ranking, historico, janela.timestampsSlots);
+
+        var caixaSelecionado = document.getElementById("sltCaixas").value || (ranking[0] && ranking[0].identificacao);
+        graficoLinhaCaixa.data.labels = janela.rotulos;
+        atualizarGraficoLinha(caixaSelecionado);
 
         mostrarMensagem("");
       } catch (erro) {
         mostrarMensagem("Erro ao carregar o dashboard de caixas: " + erro.message);
       }
     }
+
+    document.getElementById("sltCaixas").addEventListener("change", function () {
+      atualizarGraficoLinha(this.value);
+    });
 
     carregarCaixas();
 
@@ -414,4 +510,5 @@
     });
   </script>
 </body>
+
 </html>
