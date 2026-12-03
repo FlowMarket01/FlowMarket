@@ -1,6 +1,7 @@
 var mysql = require("mysql2");
 
 // CONEXÃO DO BANCO MYSQL SERVER
+// CONEXÃO DO BANCO MYSQL SERVER (os valores vêm do .env)
 var mySqlConfig = {
     host: process.env.DB_HOST,
     database: process.env.DB_DATABASE,

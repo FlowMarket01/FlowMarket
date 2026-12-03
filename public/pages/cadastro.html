@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tela Cadastro</title>
     <link rel="stylesheet" href="../css/style-cadastro.css">
+    <script src="../js/sessao.js"></script>
 </head>
 
-<body>
+<body onload="checkLogin()">
         <div class="header">
             <img class="icone-carrinho" src="../img/carrinho.png" alt="Ícone de carrinho de compras">
             <h1 class="title">Flow<span style="color: #6AAE48">market</span></h1>
@@ -46,7 +47,8 @@
 
         <div class="campo">
             <label for="ipt_senha">Senha</label>
-            <div class="campo-senha"><input type="password" id="ipt_senha" class="form-input"
+            <div class="campo-senha">
+                <input type="password" id="ipt_senha" class="form-input"
                     placeholder="Mínimo de 8 caracteres" oninput="validarSenha(); confirmarSenha()" required>
                 <button type="button" id="visualizar_senha" onclick="visualizarSenha()">👁</button>
             </div>
@@ -59,8 +61,10 @@
 
         <div class="campo">
             <label for="ipt_conf_senha">Confirmar senha</label>
-            <input type="password" id="ipt_conf_senha" class="form-input" placeholder="Repita sua senha"
+            <div class="campo-senha"><input type="password" id="ipt_conf_senha" class="form-input" placeholder="Repita sua senha"
                 oninput="confirmarSenha()" required>
+                <button type="button" id="visualizar_senha" onclick="visualizarConfSenha()">👁</button>
+            </div>
             <p id="msg_conf_senha" class="msg-validacao"></p>
         </div>
 
@@ -79,8 +83,8 @@
         </div>
 
         <div>
-            <p id="mensagem_erro" class="mensagemErro" role="alert" aria-live="polite" hidden> </p>
-            <p class="form-text">
+            <p id="mensagem_erro" class="mensagemErro" role="alert" aria-live="polite" hidden></p>
+            <p class="form-info">
                 Ao criar a conta, você concorda com os Termos de Uso e com o tratamento de dados previsto na LGPD.
             </p>   
         </div>
@@ -211,12 +215,11 @@
                 senha_8carcteres.className = 'msg-valida'
             } else {
                 letramaiuscula_minuscula.style.color = 'red';
-                letramaiuscula_minuscula.innerHTML="A senha deve conter no mínimo 2 letras manúsculas e duas letras maiúsculas"
+                letramaiuscula_minuscula.innerHTML="A senha deve conter no mínimo 2 letras minúsculas e duas letras maiúsculas"
                 senha_8carcteres.className = 'msg-validacao'
             }
         }
 
-        //acima a validação de senha 
         function visualizarSenha() {
             let tipo_senha = ipt_senha.type;
 
@@ -224,6 +227,16 @@
                 ipt_senha.type = 'text'
             } else {
                 ipt_senha.type = 'password'
+            }
+        }
+
+        function visualizarConfSenha() {
+            let tipo_senha = ipt_conf_senha.type;
+
+            if (tipo_senha == 'password') {
+                ipt_conf_senha.type = 'text'
+            } else {
+                ipt_conf_senha.type = 'password'
             }
         }
 

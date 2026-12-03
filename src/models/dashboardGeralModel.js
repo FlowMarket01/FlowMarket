@@ -1,130 +1,109 @@
 var database = require("../database/config");
 
-// Monta a lista de dias do período (CTE recursiva).
-// Com dias = 30, gera de hoje-29 até hoje. Usada pelas consultas diárias.
-var CTE_DIAS = `
-        WITH RECURSIVE dias AS (
-            SELECT CAST(DATE(NOW()) AS DATETIME) - INTERVAL (? - 1) DAY AS dia
-            UNION ALL
-            SELECT dia + INTERVAL 1 DAY
-            FROM dias
-            WHERE dia + INTERVAL 1 DAY <= NOW()
-        )
-`;
+// Intervalo, em minutos, entre uma leitura e a próxima dos sensores.
+// Cada "foto" da fila vale esse tempo ao acumular minutos de leve e moderado.
+var INTERVALO_LEITURA_MINUTOS = 5;
 
-function buscarProgressoDiario(email, dias) {
-    // Para cada dia do período, retorna os minutos em estado "cheio" somados
-    // de todos os caixas do usuário e os minutos disponíveis naquele dia
-    // (número de caixas x minutos já decorridos do dia, no máximo 1440).
-    var instrucaoSql = CTE_DIAS + `,
-        caixasDoUsuario AS (
-            SELECT caixa.idCaixa
-            FROM usuario
-            JOIN mercado ON mercado.fk_idUsuario = usuario.idUsuario
-            JOIN caixa ON caixa.fk_idMercado = mercado.idMercado
-            WHERE usuario.email = ?
-        ),
-        totalCaixas AS (
-            SELECT COUNT(*) AS numeroCaixas FROM caixasDoUsuario
-        )
-        SELECT
-            dias.dia,
-            totalCaixas.numeroCaixas,
-            totalCaixas.numeroCaixas * LEAST(1440, TIMESTAMPDIFF(MINUTE, dias.dia, NOW())) AS minutosDisponiveis,
-            CAST(COALESCE(SUM(CASE
-                WHEN estadoFila.nivel = 'cheio' THEN TIMESTAMPDIFF(
-                    MINUTE,
-                    GREATEST(estadoFila.inicio, dias.dia),
-                    LEAST(COALESCE(estadoFila.fim, NOW()), dias.dia + INTERVAL 1 DAY, NOW())
-                )
-            END), 0) AS UNSIGNED) AS minutosCheio
-        FROM dias
-        CROSS JOIN totalCaixas
-        LEFT JOIN estadoFila
-            ON estadoFila.idCaixa IN (SELECT idCaixa FROM caixasDoUsuario)
-           AND estadoFila.inicio < dias.dia + INTERVAL 1 DAY
-           AND COALESCE(estadoFila.fim, NOW()) > dias.dia
-        GROUP BY dias.dia, totalCaixas.numeroCaixas
-        ORDER BY dias.dia;
-    `;
-
-    return database.executar(instrucaoSql, [dias, email]);
-}
-
-function buscarTempoPorEstado(email, dias) {
-    // Soma, por nível (vazio, leve, moderado, cheio), os minutos do período
-    // em todos os caixas do usuário. Os intervalos são recortados na janela.
+// Minutos em estado cheio por dia e por caixa nos últimos 30 dias (hoje e os 29 dias anteriores).
+// Só aparecem os dias em que houve alerta de fila cheia.
+function listarProgressoDiarioCheio(email) {
     var instrucaoSql = `
         SELECT
-            estadoFila.nivel,
-            CAST(SUM(TIMESTAMPDIFF(
-                MINUTE,
-                GREATEST(estadoFila.inicio, NOW() - INTERVAL ? DAY),
-                LEAST(COALESCE(estadoFila.fim, NOW()), NOW())
-            )) AS UNSIGNED) AS minutos
+            DATE_FORMAT(alerta.data_alerta, '%Y-%m-%d') AS dia,
+            caixa.id_caixa AS idCaixa,
+            caixa.descricao AS caixa,
+            mercado.nome_fantasia AS mercado,
+            SUM(alerta.duracao) AS minutosCheio
         FROM usuario
-        JOIN mercado ON mercado.fk_idUsuario = usuario.idUsuario
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado
-        JOIN estadoFila ON estadoFila.idCaixa = caixa.idCaixa
+            JOIN mercado
+                ON mercado.fk_usuario = usuario.id_usuario
+            JOIN caixa
+                ON caixa.fk_mercado = mercado.id_mercado
+            JOIN alerta
+                ON alerta.fk_caixa = caixa.id_caixa
+                AND alerta.fk_mercado = caixa.fk_mercado
         WHERE usuario.email = ?
-            AND estadoFila.inicio < NOW()
-            AND COALESCE(estadoFila.fim, NOW()) > NOW() - INTERVAL ? DAY
-        GROUP BY estadoFila.nivel;
+            AND DATEDIFF(CURDATE(), alerta.data_alerta) BETWEEN 0 AND 29
+        GROUP BY alerta.data_alerta, caixa.id_caixa, caixa.descricao, mercado.nome_fantasia
+        ORDER BY alerta.data_alerta, caixa.id_caixa;
     `;
 
-    return database.executar(instrucaoSql, [dias, email, dias]);
+    return database.executar(instrucaoSql, [email]);
 }
 
-function buscarMinutosCheioPorCaixa(email, dias) {
-    // Minutos em estado "cheio" por caixa no período, do maior para o menor
+// Total de minutos em estado cheio nos últimos 30 dias, somando os alertas de todos os caixas do usuário.
+function somarMinutosCheio30Dias(email) {
     var instrucaoSql = `
         SELECT
-            caixa.idCaixa,
-            caixa.identificacao,
-            CAST(SUM(TIMESTAMPDIFF(
-                MINUTE,
-                GREATEST(estadoFila.inicio, NOW() - INTERVAL ? DAY),
-                LEAST(COALESCE(estadoFila.fim, NOW()), NOW())
-            )) AS UNSIGNED) AS minutosEmCheio
+            IFNULL(SUM(alerta.duracao), 0) AS minutos
         FROM usuario
-        JOIN mercado ON mercado.fk_idUsuario = usuario.idUsuario
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado
-        JOIN estadoFila ON estadoFila.idCaixa = caixa.idCaixa
+            JOIN mercado
+                ON mercado.fk_usuario = usuario.id_usuario
+            JOIN alerta
+                ON alerta.fk_mercado = mercado.id_mercado
         WHERE usuario.email = ?
-            AND estadoFila.nivel = 'cheio'
-            AND estadoFila.inicio < NOW()
-            AND COALESCE(estadoFila.fim, NOW()) > NOW() - INTERVAL ? DAY
-        GROUP BY caixa.idCaixa, caixa.identificacao
-        ORDER BY minutosEmCheio DESC;
+            AND DATEDIFF(CURDATE(), alerta.data_alerta) BETWEEN 0 AND 29;
     `;
 
-    return database.executar(instrucaoSql, [dias, email, dias]);
+    return database.executar(instrucaoSql, [email]);
 }
 
-function buscarDiasComCheioPorCaixa(email, dias) {
-    // Quantos dias diferentes do período tiveram algum registro de "cheio" por caixa
-    var instrucaoSql = CTE_DIAS + `
+// Minutos acumulados nos últimos 30 dias em estados leve e moderado.
+// Para cada instante, considera a leitura mais recente de cada sensor do caixa.
+function listarMinutosLeveModerado30Dias(email) {
+    var instrucaoSql = `
         SELECT
-            caixa.idCaixa,
-            COUNT(DISTINCT dias.dia) AS diasComRegistro
-        FROM dias
-        JOIN estadoFila
-            ON estadoFila.nivel = 'cheio'
-           AND estadoFila.inicio < dias.dia + INTERVAL 1 DAY
-           AND COALESCE(estadoFila.fim, NOW()) > dias.dia
-        JOIN caixa ON caixa.idCaixa = estadoFila.idCaixa
-        JOIN mercado ON mercado.idMercado = caixa.fk_idMercado
-        JOIN usuario ON usuario.idUsuario = mercado.fk_idUsuario
+            estados.regioesOcupadas AS regioesOcupadas,
+            COUNT(*) * ? AS minutos
+        FROM (
+            SELECT
+                snapshots.fk_mercado,
+                snapshots.fk_caixa,
+                snapshots.data_leitura,
+                COUNT(DISTINCT CASE
+                    WHEN leitura_atual.valor_leitura = 1 THEN sensor_atual.fk_regiao_fila
+                END) AS regioesOcupadas
+            FROM (
+                SELECT DISTINCT
+                    sensor.fk_mercado,
+                    sensor.fk_caixa,
+                    leitura.data_leitura
+                FROM sensor
+                    JOIN leitura
+                        ON leitura.fk_sensor = sensor.id_sensor
+                WHERE DATEDIFF(CURDATE(), DATE(leitura.data_leitura)) BETWEEN 0 AND 29
+            ) AS snapshots
+                JOIN sensor AS sensor_atual
+                    ON sensor_atual.fk_mercado = snapshots.fk_mercado
+                    AND sensor_atual.fk_caixa = snapshots.fk_caixa
+                JOIN leitura AS leitura_atual
+                    ON leitura_atual.id_leitura = (
+                        SELECT leitura_anterior.id_leitura
+                        FROM leitura AS leitura_anterior
+                        WHERE leitura_anterior.fk_sensor = sensor_atual.id_sensor
+                            AND leitura_anterior.data_leitura <= snapshots.data_leitura
+                        ORDER BY leitura_anterior.data_leitura DESC, leitura_anterior.id_leitura DESC
+                        LIMIT 1
+                    )
+            GROUP BY
+                snapshots.fk_mercado,
+                snapshots.fk_caixa,
+                snapshots.data_leitura
+        ) AS estados
+            JOIN mercado
+                ON mercado.id_mercado = estados.fk_mercado
+            JOIN usuario
+                ON usuario.id_usuario = mercado.fk_usuario
         WHERE usuario.email = ?
-        GROUP BY caixa.idCaixa;
+            AND estados.regioesOcupadas IN (1, 2)
+        GROUP BY estados.regioesOcupadas;
     `;
 
-    return database.executar(instrucaoSql, [dias, email]);
+    return database.executar(instrucaoSql, [INTERVALO_LEITURA_MINUTOS, email]);
 }
 
 module.exports = {
-    buscarProgressoDiario,
-    buscarTempoPorEstado,
-    buscarMinutosCheioPorCaixa,
-    buscarDiasComCheioPorCaixa
+    listarProgressoDiarioCheio: listarProgressoDiarioCheio,
+    somarMinutosCheio30Dias: somarMinutosCheio30Dias,
+    listarMinutosLeveModerado30Dias: listarMinutosLeveModerado30Dias
 };

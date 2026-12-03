@@ -426,8 +426,8 @@ body{
 
 .user_info .close{
     font-size: 1.8rem;
-    top: -35px;
-    left: 180px;
+    top: -33px;
+    left: 150px;
     position: absolute;
     background-color: transparent;
     border: none;
@@ -520,6 +520,10 @@ body{
     width: 45px;
 }
 
+.suporteIcone:hover{
+    cursor: pointer;
+}
+
 .formSuporte{
     background-color: white;
     width: 45vw;
@@ -534,6 +538,31 @@ body{
     gap: 10px;
     transform: scale(0.95);
     animation: surgir 0.3s ease forwards;
+}
+
+.btn-fechar {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+
+  background-color: #0F4C3A;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+
+  width: 32px;
+  height: 32px;
+  font-weight: bold;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-fechar:hover {
+  transform: scale(1.15);
 }
 
 @keyframes surgir {
@@ -632,4 +661,13 @@ body{
 
 .submitButton:active {
     transform: translateY(1px);
+}
+
+.errorMessage{
+    font-size: 29px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
 }

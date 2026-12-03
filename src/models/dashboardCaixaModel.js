@@ -1,117 +1,51 @@
 var database = require("../database/config"); 
 
-async function buscarDados(usuarioId, dias) { 
-    var inicioPeriodo = "DATE_SUB(NOW(), INTERVAL " + dias + " DAY)"; 
-    var mercadoSql = ` 
-        SELECT id_mercado AS id, nome_fantasia AS nome 
-        FROM mercado 
-        WHERE fk_idUsuario = ? 
-        LIMIT 1; 
-    `; 
+// Minutos em estado cheio de cada caixa do usuário (gráfico de barras).
+// A tabela alerta guarda a data (DATE) e a duração em minutos de cada alerta de fila cheia,
+// então a janela de 24 horas é aproximada por "hoje e ontem" (DATEDIFF entre 0 e 1 dia).
+// O LEFT JOIN mantém na lista os caixas sem nenhum alerta (0 minutos).
+function listarMinutosCheio24h(usuarioId) {
+    var instrucaoSql = `
+        SELECT
+            caixa.id_caixa AS idCaixa,
+            caixa.descricao AS identificacao,
+            mercado.nome_fantasia AS mercado,
+            IFNULL(SUM(alerta.duracao), 0) AS minutosFilaCheia
+        FROM mercado
+            JOIN caixa
+                ON caixa.fk_mercado = mercado.id_mercado
+            LEFT JOIN alerta
+                ON alerta.fk_caixa = caixa.id_caixa
+                AND alerta.fk_mercado = caixa.fk_mercado
+                AND DATEDIFF(CURDATE(), alerta.data_alerta) BETWEEN 0 AND 1
+        WHERE mercado.fk_usuario = ?
+        GROUP BY caixa.id_caixa, caixa.descricao, mercado.nome_fantasia
+        ORDER BY minutosFilaCheia DESC, caixa.id_caixa;
+    `;
 
-    var resumoSql = ` 
-        SELECT 
-            COUNT(DISTINCT caixa.id_caixa) AS totalCaixas, 
-            COUNT(DISTINCT CASE 
-                WHEN esta   doFila.fim IS NULL AND estadoFila.nivel = 'cheio' 
-                THEN caixa.id_caixa 
-            END) AS caixasFilaCheiaAgora, 
-            ROUND(COALESCE(SUM( 
-                CASE WHEN estadoFila.nivel = 'cheio' THEN 
-                    GREATEST(TIMESTAMPDIFF( 
-                        SECOND, 
-                        GREATEST(estadoFila.inicio, ${inicioPeriodo}), 
-                        LEAST(COALESCE(estadoFila.fim, NOW()), NOW()) 
-                    ), 0) / 60 
-                ELSE 0 END 
-            ), 0), 2) AS minutosFilaCheia 
-        FROM mercado 
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado 
-        LEFT JOIN estadoFila 
-            ON estadoFila.id_caixa = caixa.id_caixa 
-            AND estadoFila.inicio < NOW() 
-            AND COALESCE(estadoFila.fim, NOW()) >= ${inicioPeriodo} 
-        WHERE mercado.fk_idUsuario = ?; 
-    `; 
+    return database.executar(instrucaoSql, [usuarioId]);
+}
 
-    var rankingSql = ` 
-        SELECT 
-            caixa.idCaixa, 
-            caixa.identificacao, 
-            ROUND(COALESCE(SUM( 
-                CASE WHEN estadoFila.nivel = 'cheio' THEN 
-                    GREATEST(TIMESTAMPDIFF( 
-                        SECOND, 
-                        GREATEST(estadoFila.inicio, ${inicioPeriodo}), 
-                        LEAST(COALESCE(estadoFila.fim, NOW()), NOW()) 
-                    ), 0) / 60 
-                ELSE 0 END 
-            ), 0), 2) AS minutosFilaCheia 
-        FROM mercado 
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado 
-        LEFT JOIN estadoFila 
-            ON estadoFila.idCaixa = caixa.idCaixa 
-            AND estadoFila.inicio < NOW() 
-            AND COALESCE(estadoFila.fim, NOW()) >= ${inicioPeriodo} 
-        WHERE mercado.fk_idUsuario = ? 
-        GROUP BY caixa.idCaixa, caixa.identificacao 
-        ORDER BY minutosFilaCheia DESC, caixa.idCaixa; 
-    `; 
+// Histórico de leituras nas últimas 24 horas a partir da view (gráfico de linhas)
+function listarHistorico24h(usuarioId) {
+    var instrucaoSql = `
+        SELECT
+            id_caixa AS idCaixa,
+            fk_mercado AS idMercado,
+            identificacao,
+            inicio,
+            nivel
+        FROM vw_pico_ocupacao_caixa
+        WHERE fk_usuario = ?
+            AND inicio >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+            AND inicio <= NOW()
+        ORDER BY inicio ASC;
+    `;
 
-    var filasAtivasSql = ` 
-        SELECT caixa.idCaixa, caixa.identificacao, estadoFila.nivel, estadoFila.inicio 
-        FROM mercado 
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado 
-        JOIN estadoFila ON estadoFila.idCaixa = caixa.idCaixa 
-        WHERE mercado.fk_idUsuario = ? 
-            AND estadoFila.fim IS NULL 
-            AND estadoFila.inicio <= NOW() 
-        ORDER BY FIELD(estadoFila.nivel, 'cheio', 'moderado', 'leve'), estadoFila.inicio; 
-    `; 
+    return database.executar(instrucaoSql, [usuarioId]);
+}
 
-    var historicoSql = ` 
-        SELECT 
-            caixa.idCaixa, 
-            caixa.identificacao, 
-            estadoFila.nivel, 
-            estadoFila.inicio, 
-            estadoFila.fim 
-        FROM mercado 
-        JOIN caixa ON caixa.fk_idMercado = mercado.idMercado 
-        JOIN estadoFila ON estadoFila.idCaixa = caixa.idCaixa 
-        WHERE mercado.fk_idUsuario = ? 
-            AND estadoFila.inicio < NOW() 
-            AND COALESCE(estadoFila.fim, NOW()) >= ${inicioPeriodo} 
-        ORDER BY estadoFila.inicio; 
-    `; 
-
-    // O await espera cada consulta terminar antes de iniciar a próxima. 
-    var mercado = await database.executar(mercadoSql, [usuarioId]); 
-    var resumo = await database.executar(resumoSql, [usuarioId]); 
-    var ranking = await database.executar(rankingSql, [usuarioId]); 
-    var filasAtivas = await database.executar(filasAtivasSql, [usuarioId]); 
-    var historico = await database.executar(historicoSql, [usuarioId]); 
-
-    // Organiza os resultados no formato consumido pela API do dashboard. 
-    return { 
-        mercado: mercado[0] || null, 
-        dias: dias, 
-        resumo: resumo[0] || { 
-            totalCaixas: 0, 
-            caixasFilaCheiaAgora: 0, 
-            minutosFilaCheia: 0 
-        }, 
-        ranking: ranking, 
-        filasAtivas: filasAtivas, 
-        historico: historico 
-    }; 
-
-} 
-
- 
-
-module.exports = { 
-
-    buscarDados: buscarDados 
-
-}; 
+module.exports = {
+    listarMinutosCheio24h: listarMinutosCheio24h,
+    listarHistorico24h: listarHistorico24h
+};

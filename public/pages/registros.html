@@ -11,6 +11,7 @@
 </head>
 
 <body class="cinza">
+    <p id="dashboardMessage" role="status" aria-live="polite" class="errorMessage"></p>
     <header class="cabecaLhoDash branco">
         <a href="..\index.html">
             <div onclick="" class="molduraLogo" href="./pages/login.html">
@@ -47,10 +48,10 @@
             <h1>Registros de Alertas</h1>
 
             <!-- Descrição da página -->
-            <h6>Mercado Caramico - registros de alerta de caixas com filas em estado crítico</h6>
+            <h6 id="subtitulo"> ... - registros de alerta de caixas com filas em estado crítico</h6>
 
             <!-- Painel principal dos registros -->
-            <div class="configConteiners">
+            <div class="configConteiners"  id="registro">
                 <div class="conteinerPrincipalRegistros">
 
                     <!-- Títulos das colunas -->
@@ -110,11 +111,14 @@
     </section>
     </section>
    <div id="supportCover" class="cover" onclick="fecharCover(event)">
-      <form id="supportForm" class="formSuporte">
-        <div class="formHeader">
-          <h1>Canal de contato</h1>
-          <p>Canal para comunicação de possíveis falhas, dúvidas e observações</p>
-        </div>
+    <form id="supportForm" class="formSuporte">
+      <button type="button" class="btn-fechar" onclick="fecharSuporte()"
+        aria-label="Fechar janela de suporte">X</button>
+
+      <div class="formHeader">
+        <h1>Canal de contato</h1>
+        <p>Canal para comunicação de possíveis falhas, dúvidas e observações</p>
+      </div>
 
         <div class="campoForm">
           <label for="nomeCompleto">Nome completo</label>
@@ -152,6 +156,12 @@
 
 <script>
     user_info.innerHTML += `Nome: <br> <label class="dado"> ${sessionStorage.NOME_USUARIO} </label> <br> Email: <br> <label class="dado"> ${sessionStorage.EMAIL_USUARIO} </label> <br> Telefone: <br> <label class="dado"> ${sessionStorage.TELEFONE_USUARIO} <br> <br> </label> <button class="sair" onclick="limparSessao()"> SAIR </button>`
+    
+    if (!sessionStorage.ID_USUARIO) {
+      window.location.replace("login.html");
+    }else{
+      subtitulo.innerHTML = `${sessionStorage.MERCADO_USUARIO} - leituras dos sensores ultrassônicos das zonas de fila`
+    }
 
     function perfil() {
         let painel = document.getElementById("user_info")
@@ -167,6 +177,10 @@
      function suporteForm(){
         document.getElementById("supportCover").style.display = "flex";
       }
+
+    function fecharSuporte() {
+      document.getElementById("supportCover").style.display = "none";
+    }
 
       function fecharCover(event){
         if (event.target === event.currentTarget) {
@@ -240,13 +254,14 @@
                     body: JSON.stringify({
                         // crie um atributo que recebe o valor recuperado aqui
                         // Agora vá para o arquivo routes/usuario.js
-                        idServer: 1
+                        idServer: sessionStorage.ID_USUARIO
                     }),
                 })
                     .then(function (resposta) {
                         if (resposta.ok) {
                             resposta.json().then(json => {
-                                for(let i = 0; i < json.length; i++){
+                                if(json.length > 0){
+                                    for(let i = 0; i < json.length; i++){
                                     let caixa = json[i].descricao;
                                     let duracao = json[i].duracao;
                                     let data = new Date(json[i].data);
@@ -263,15 +278,29 @@
                             </div>
                             </div>`
                                 }
+                                }
+                                else{
+                                    hide()
+                                }
+                                
                             })
                         } else {
                             console.log('ERRO!')
+                            hide();
                         }
                     })
                     .catch(function (resposta) {
                         console.log(`#ERRO: ${resposta}`);
                     });
                 
+            }
+
+        
+            function hide(){
+                let registro_box = document.getElementById("registro");
+                registro_box.innerHTML = ''
+
+                document.getElementById("dashboardMessage").innerHTML = `Nenhum Registro encontrado`;
             }
 
             atualizar_registros();
