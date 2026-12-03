@@ -53,17 +53,21 @@ function buscarProgressoDiario(req, res) {
 
 
 function buscarTempoPorEstado(req, res) {
+    // lê o email enviado na requisição para buscar os dados do usuário certo
     var email = lerEmail(req);
 
     if (!email) {
+        // se o email não for válido, responde com erro 400 e encerra a função
         return res.status(400).json({ mensagem: "Informe um email válido." });
     }
 
+    // executa as duas consultas ao mesmo tempo: uma busca os estados leve e moderado, e a outra busca o estado cheio
     return Promise.all([
         dashboardGeralModel.listarMinutosLeveModerado30Dias(email),
         dashboardGeralModel.somarMinutosCheio30Dias(email)
     ])
         .then(function (resultados) {
+            // separa os resultados na mesma ordem em que as consultas foram chamadas
             var leveModerado = resultados[0];
             var cheio = resultados[1];
 
@@ -85,16 +89,19 @@ function buscarTempoPorEstado(req, res) {
                 minutosPorEstado.cheio = Number(cheio[0].minutos) || 0;
             }
 
+            // soma os minutos dos três estados para usar no cálculo dos percentuais
             var totalMinutos = minutosPorEstado.leve + minutosPorEstado.moderado + minutosPorEstado.cheio;
 
             // Percentual de cada estado sobre o tempo total acumulado no período
             var percentualPorEstado = { leve: 0, moderado: 0, cheio: 0 };
             if (totalMinutos > 0) {
+                // só calcula os percentuais quando existe tempo acumulado, evitando divisão por zero
                 percentualPorEstado.leve = arredondar((minutosPorEstado.leve / totalMinutos) * 100);
                 percentualPorEstado.moderado = arredondar((minutosPorEstado.moderado / totalMinutos) * 100);
                 percentualPorEstado.cheio = arredondar((minutosPorEstado.cheio / totalMinutos) * 100);
             }
 
+            // envia para o front-end os minutos e percentuais de cada estado e o total do período
             return res.json({
                 periodo: "ultimos_30_dias",
                 minutosPorEstado: minutosPorEstado,
@@ -103,11 +110,13 @@ function buscarTempoPorEstado(req, res) {
             });
         })
         .catch(function (erro) {
+            // registra o erro no servidor e responde com erro 500 caso alguma consulta falhe
             console.error("Erro ao buscar tempo por estado (visão geral):", erro);
             return res.status(500).json({ mensagem: "Não foi possível carregar o tempo por estado." });
         });
 }
 
+// disponibiliza as funções para que o arquivo de rotas possa chamá-las
 module.exports = {
     buscarProgressoDiario: buscarProgressoDiario,
     buscarTempoPorEstado: buscarTempoPorEstado
