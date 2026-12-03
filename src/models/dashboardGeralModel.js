@@ -13,7 +13,7 @@ function listarProgressoDiarioCheio(email) {
             caixa.id_caixa AS idCaixa,
             caixa.descricao AS caixa,
             mercado.nome_fantasia AS mercado,
-            SUM(alerta.duracao) AS minutosCheio
+            SUM(alerta.duracao) / 60 AS minutosCheio
         FROM usuario
             JOIN mercado
                 ON mercado.fk_usuario = usuario.id_usuario
@@ -35,7 +35,7 @@ function listarProgressoDiarioCheio(email) {
 function somarMinutosCheio30Dias(email) {
     var instrucaoSql = `
         SELECT
-            IFNULL(SUM(alerta.duracao), 0) AS minutos
+            IFNULL(SUM(alerta.duracao), 0) / 60 AS minutos
         FROM usuario
             JOIN mercado
                 ON mercado.fk_usuario = usuario.id_usuario
