@@ -11,6 +11,7 @@
 </head>
 
 <body class="cinza">
+    <p id="dashboardMessage" role="status" aria-live="polite" class="errorMessage"></p>
     <header class="cabecaLhoDash branco">
         <a href="..\index.html">
             <div onclick="" class="molduraLogo" href="./pages/login.html">
@@ -50,7 +51,7 @@
             <h6 id="subtitulo"> ... - registros de alerta de caixas com filas em estado crítico</h6>
 
             <!-- Painel principal dos registros -->
-            <div class="configConteiners">
+            <div class="configConteiners"  id="registro">
                 <div class="conteinerPrincipalRegistros">
 
                     <!-- Títulos das colunas -->
@@ -252,7 +253,8 @@
                     .then(function (resposta) {
                         if (resposta.ok) {
                             resposta.json().then(json => {
-                                for(let i = 0; i < json.length; i++){
+                                if(json.length > 0){
+                                    for(let i = 0; i < json.length; i++){
                                     let caixa = json[i].descricao;
                                     let duracao = json[i].duracao;
                                     let data = new Date(json[i].data);
@@ -269,15 +271,29 @@
                             </div>
                             </div>`
                                 }
+                                }
+                                else{
+                                    hide()
+                                }
+                                
                             })
                         } else {
                             console.log('ERRO!')
+                            hide();
                         }
                     })
                     .catch(function (resposta) {
                         console.log(`#ERRO: ${resposta}`);
                     });
                 
+            }
+
+        
+            function hide(){
+                let registro_box = document.getElementById("registro");
+                registro_box.innerHTML = ''
+
+                document.getElementById("dashboardMessage").innerHTML = `Nenhum Registro encontrado`;
             }
 
             atualizar_registros();

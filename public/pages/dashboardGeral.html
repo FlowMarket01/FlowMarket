@@ -37,6 +37,10 @@
             </div>
         </div>
     </header>
+    <div class="errorMessage">
+        <p id="dashboardMessage" role="status" aria-live="polite"></p>
+        <p id="kpiMessage" role="status" aria-live="polite"></p>
+    </div>
 
     <main class="mainDash">
         <div class="topoDash">
@@ -48,11 +52,10 @@
             </div>
         </div>
 
-        <p id="dashboardMessage" role="status" aria-live="polite"></p>
-        <p id="kpiMessage" role="status" aria-live="polite"></p>
+        
 
         <!-- KPIs -->
-        <section class="sectionKpis">
+        <section id="sectionKpis" class="sectionKpis">
             <div class="kpisDiv" id="cardKpi_FilasCaixas">
                 <div class="cardKpi" id="cardKpi_MediaDiaria">
                     <h3>Média diária no nível cheio</h3>
@@ -175,7 +178,7 @@
         }
 
         function mostrarMensagem(texto) {
-            document.getElementById("dashboardMessage").textContent = texto;
+            document.getElementById("dashboardMessage").innerHTML = texto;
         }
 
         // Transforma minutos em texto, ex.: 75 vira "1h 15min"
@@ -365,10 +368,20 @@
 
             // Cada gráfico carrega por conta própria: a falha de um não derruba o outro
             var erros = [];
-            await carregarProgresso().catch(function (erro) { erros.push("progresso diário: " + erro.message); });
-            await carregarTempoPorEstado().catch(function (erro) { erros.push("tempo por estado: " + erro.message); });
+            await carregarProgresso().catch(function (erro) { erros.push("progresso diário: " + erro.message), hide()});
+            await carregarTempoPorEstado().catch(function (erro) { erros.push("tempo por estado: " + erro.message), hide()});
 
-            mostrarMensagem(erros.length ? "Erro ao carregar " + erros.join("; ") + "." : "");
+            if(erros.length >  0){
+                mostrarMensagem("Erro ao carregar " + erros.join("; ") + "." + `<br>Entraremos em contato em até 24 horas para a configuração de seu sistema`);
+                hide()
+            }else{
+                mostrarMensagem("");
+            }
+        }
+
+        function hide(){
+            sectionKpis.innerHTML = '';
+            sectionGraficoGeral.innerHTML = '';
         }
 
         iniciarDashboard();
@@ -465,6 +478,7 @@
                 }
                 if (!resposta.ok) {
                     throw new Error((corpo && corpo.mensagem) || "Erro " + resposta.status + " ao buscar os KPIs.");
+                    hide();
                 }
                 return corpo;
             }
@@ -535,7 +549,8 @@
                     preencherTempoTotal(kpis.tempoCheio);
                 } catch (erro) {
                     console.error("Erro ao carregar os KPIs:", erro);
-                    document.getElementById("kpiMessage").textContent = "Erro ao carregar os KPIs: " + erro.message;
+                    document.getElementById("kpiMessage").innerHTML = erro.message + '<br>Entraremos em contato em até 24 horas para a configuração de seu sistema`';
+                    hide();
                 }
             }
 
