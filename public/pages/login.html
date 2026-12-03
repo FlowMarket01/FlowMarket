@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar no painel | Flow Market</title>
+    <script src="../js/sessao.js"></script>
 
     <!-- Fonte externa: Poppins. Precisa de internet para carregar do Google Fonts. -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@
     <link rel="stylesheet" href="../css/style-login.css">
 </head>
 
-<body>
+<body onload="checkLogin()">
     <!--
         DESCOBERTA: a página é formada por caixas dentro de caixas.
         Section agrupa partes relacionadas da página. Aqui, .imagens contém a logo.
