@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar no painel | Flow Market</title>
+    <script src="../js/sessao.js"></script>
 
     <!-- Fonte externa: Poppins. Precisa de internet para carregar do Google Fonts. -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@
     <link rel="stylesheet" href="../css/style-login.css">
 </head>
 
-<body>
+<body onload="checkLogin()">
     <!--
         DESCOBERTA: a página é formada por caixas dentro de caixas.
         Section agrupa partes relacionadas da página. Aqui, .imagens contém a logo.
@@ -40,23 +41,20 @@
 
                         <!-- label identifica o campo; o for deve combinar com o id do input -->
                         <label for="ipt_email">E-mail corporativo</label>
-                        <input type="email" id="ipt_email" placeholder="fernanda@lojacorporativa.com" required>
+                        <input type="email" id="ipt_email" placeholder="usuario@gmail.com" required>
 
                         <section class="linhaSenha">
                             <label for="ipt_password">Senha</label>
                             <a href="#" class="esqueciSenha">Esqueci a senha</a>
                         </section>
                         <section class="campoSenha">
-                            <input type="password" id="ipt_password" placeholder="Mínimo de 6 caracteres" required>
+                            <input type="password" id="ipt_password" placeholder="Digite sua senha" required>
                             <!-- Ícone ilustrativo em texto; não revela/esconde a senha ainda. -->
-                            <span class="iconeOlho" aria-hidden="true">◉</span>
+                            <button type="button" id="visualizar_senha" onclick="visualizarSenha()">👁</button>
                         </section>
                     </section>
 
-                    <!--
-                        DESCOBERTA: Flexbox organiza os elementos filhos.
-                        O botão fica abaixo dos campos porque .formatacao usa flex-direction: column.
-                    -->
+
                     <button type="submit" class="containerSecundarioVerde">Entrar</button>
                 </section>
             </section>
@@ -67,6 +65,16 @@
     </section>
 
     <script>
+        function visualizarSenha() {
+            let tipo_senha = ipt_password.type;
+
+            if (tipo_senha == 'password') {
+                ipt_password.type = 'text'
+            } else {
+                ipt_password.type = 'password'
+            }
+        }
+
         function validarLogin(event) {
             event.preventDefault();
 
@@ -99,7 +107,8 @@
                             sessionStorage.EMAIL_USUARIO = json.email;
                             sessionStorage.NOME_USUARIO = json.nome;
                             sessionStorage.SENHA_USUARIO = json.senha;
-                            sessionStorage.TELEFONE_USUARIO = json.telefone
+                            sessionStorage.TELEFONE_USUARIO = json.telefone;
+                            sessionStorage.MERCADO_USUARIO = json.mercado;
 
                             console.log("Login bem sucedido")
                             window.location.href = 'dashboardCaixa.html';

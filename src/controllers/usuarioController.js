@@ -24,7 +24,8 @@ function autenticar(req, res) {
                                         email: resultadoAutenticar[0].email,
                                         nome: resultadoAutenticar[0].nome_completo,
                                         senha: resultadoAutenticar[0].senha,
-                                        telefone: resultadoAutenticar[0].telefone
+                                        telefone: resultadoAutenticar[0].telefone,
+                                        mercado: resultadoAutenticar[0].mercado
                                     });
                     } else if (resultadoAutenticar.length == 0) {
                         res.status(403).send("Email e/ou senha inválido(s)");
@@ -87,6 +88,7 @@ function cadastrar_mercado(req, res) {
     var razao = req.body.razaoServer;
     var email = req.body.emailServer;
     var senha = req.body.senhaServer;
+    var porte = req.body.porteServer;
 
 
     // Faça as validações dos valores
@@ -100,10 +102,13 @@ function cadastrar_mercado(req, res) {
         res.status(400).send("Seu email está undefined!");
     } else if (senha == undefined) {
         res.status(400).send("Sua senha está undefined!");
-    } else {
+    } else if (porte == undefined){
+        res.status(400).send("Seu porte está undefined!");
+    } 
+    else {
 
         // Passe os valores como parâmetro e vá para o arquivo usuarioModel.js
-        usuarioModel.cadastrar_mercado(cnpj, nome, razao, email, senha)
+        usuarioModel.cadastrar_mercado(cnpj, nome, razao, email, senha, porte)
             .then(
                 function (resultado) {
                     res.json(resultado);

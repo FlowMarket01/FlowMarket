@@ -52,8 +52,8 @@
     <div class="topoDash">
       <div class="tituloDash">
         <h1 id="tituloPeriodo">Filas dos caixas - últimas 24 horas</h1>
-        <p>
-          Mercado Caramico - leituras dos sensores ultrassônicos das zonas de fila
+        <p id="subtitulo">
+         ... - leituras dos sensores ultrassônicos das zonas de fila
         </p>
       </div>
     </div>
@@ -70,7 +70,7 @@
           </h3>
           <h1 id="h1_caixasFilaCheiaAgora">--</h1>
           <div class="AlertaElevado">
-            <p id="p_caixasFilaCheiaAgora">Dado indisponível no back end atual</p>
+            <p id="p_caixasFilaCheiaAgora">Caixas com fila cheia: </p>
           </div>
         </div>
 
@@ -88,8 +88,7 @@
           <h3>
             Impacto estimado no aumento das filas:
           </h3>
-          <h1>
-            R$ 6,91
+          <h1 id="h1_impactoEstimado">
           </h1>
           <div class="AlertaElevado">
             <p>gerando uma perda na incidência de compra em 10%</p>
@@ -185,10 +184,12 @@
 
   <script>
     // Porteiro da página: sem login, volta para a tela de login
-    /*  if (!sessionStorage.ID_USUARIO) {
-        window.location.replace("login.html");
-      }
-  */
+    if (!sessionStorage.ID_USUARIO) {
+      window.location.replace("login.html");
+    }else{
+      subtitulo.innerHTML = `${sessionStorage.MERCADO_USUARIO} - leituras dos sensores ultrassônicos das zonas de fila`
+    }
+
     user_info.innerHTML += `Nome: <br> <label class="dado"> ${sessionStorage.NOME_USUARIO} </label> <br> Email: <br> <label class="dado"> ${sessionStorage.EMAIL_USUARIO} </label> <br> Telefone: <br> <label class="dado"> ${sessionStorage.TELEFONE_USUARIO} <br> <br> </label> <button class="sair" onclick="limparSessao()"> SAIR </button>`;
 
     var usuarioId = sessionStorage.ID_USUARIO;
@@ -211,6 +212,7 @@
     }
 
     function suporteForm() {
+      preencherDadosContato(document.getElementById("supportForm"));
       document.getElementById("supportCover").style.display = "flex";
     }
 
@@ -461,6 +463,90 @@
       } catch (erro) {
         mostrarMensagem("Erro ao carregar o dashboard de caixas: " + erro.message);
       }
+    }
+
+    function carregarKpiCaixaCheio() {
+      var email = sessionStorage.EMAIL_USUARIO;
+
+      fetch(`/kpi-caixa/qtd-caixa-cheio?email=${email}`, {
+        method: "GET"
+      })
+        .then(function (resposta) {
+
+          // Verifica se a resposta foi bem-sucedida
+          if (resposta.status === 404) {
+            return resposta.json().then(function (resultado) {
+              return {
+                quantidade: 0,
+                resultadoConsulta: []
+              };
+            });
+          }
+          if (!resposta.ok) {
+            throw new Error("Erro ao buscar dados da KPI.");
+          }
+          return resposta.json();
+        })
+
+        .then(function (resultado) {
+          let h1_caixasFilaCheiaAgora = document.getElementById("h1_caixasFilaCheiaAgora");
+          let p_caixasFilaCheiaAgora = document.getElementById("p_caixasFilaCheiaAgora");
+
+          h1_caixasFilaCheiaAgora.textContent = resultado.quantidade;
+          p_caixasFilaCheiaAgora.textContent = "";
+
+          if (resultado.quantidade === 0) {
+            p_caixasFilaCheiaAgora.textContent = "Nenhum caixa com fila cheia.";
+          } else {
+            for (let i = 0; i < resultado.resultadoConsulta.length; i++) {
+              p_caixasFilaCheiaAgora.textContent +=
+                resultado.resultadoConsulta[i].descricao + " | ";
+            }
+          }
+        })
+
+        .catch(function (erro) {
+          console.error("Erro ao carregar KPI de caixas com fila cheia:", erro);
+          document.getElementById("h1_caixasFilaCheiaAgora").textContent = "--";
+          document.getElementById("p_caixasFilaCheiaAgora").textContent =
+            "Não foi possível carregar os dados.";
+        });
+    }
+
+    function carregarKpiImpactoEstimado() {
+      var email = sessionStorage.EMAIL_USUARIO;
+
+      fetch(`/kpi-caixa/impacto-estimado?email=${email}`, {
+        method: "GET"
+      })
+        .then(function (resposta) {
+          if (resposta.status === 404) {
+            return resposta.json().then(function (resultado) {
+              return {
+                impacto_estimado: 0
+              };
+            });
+          }
+
+          if (!resposta.ok) {
+            throw new Error("Erro ao buscar impacto financeiro estimado.");
+          }
+          return resposta.json();
+        })
+
+        .then(function (resultado) {
+          let h1_impactoEstimado = document.getElementById("h1_impactoEstimado");
+
+          h1_impactoEstimado.textContent =
+            Number(resultado.impacto_estimado).toLocaleString("pt-BR", {
+              style: "currency",
+              currency: "BRL"
+            });
+        })
+        .catch(function (erro) {
+          console.error("Erro ao carregar KPI de impacto estimado:", erro);
+          document.getElementById("h1_impactoEstimado").textContent = "--";
+        });
     }
 
     // Troca o caixa exibido no gráfico de linhas

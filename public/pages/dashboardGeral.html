@@ -42,8 +42,8 @@
         <div class="topoDash">
             <div class="tituloDash">
                 <h1 id="tituloDash">Visão geral dos últimos 30 dias</h1>
-                <p>
-                    Mercado Caramico - leituras dos sensores ultrassônicos das zonas de fila
+                <p id="subtitulo">
+                    ... - leituras dos sensores ultrassônicos das zonas de fila
                 </p>
             </div>
         </div>
@@ -150,9 +150,11 @@
     <script src="/js/sessao.js"></script>
     <script>
         // Porteiro da página: sem login, volta para a tela de login
-       /* if (!sessionStorage.ID_USUARIO) {
+       if (!sessionStorage.ID_USUARIO) {
             window.location.replace("login.html");
-        }*/
+        }else{
+            subtitulo.innerHTML = `${sessionStorage.MERCADO_USUARIO} - leituras dos sensores ultrassônicos das zonas de fila`
+        }
 
         var emailUsuario = sessionStorage.EMAIL_USUARIO;
         var percentualPorEstado = { leve: 0, moderado: 0, cheio: 0 };

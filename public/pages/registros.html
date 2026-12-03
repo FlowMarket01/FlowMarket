@@ -47,7 +47,7 @@
             <h1>Registros de Alertas</h1>
 
             <!-- Descrição da página -->
-            <h6>Mercado Caramico - registros de alerta de caixas com filas em estado crítico</h6>
+            <h6 id="subtitulo"> ... - registros de alerta de caixas com filas em estado crítico</h6>
 
             <!-- Painel principal dos registros -->
             <div class="configConteiners">
@@ -155,6 +155,12 @@
 
 <script>
     user_info.innerHTML += `Nome: <br> <label class="dado"> ${sessionStorage.NOME_USUARIO} </label> <br> Email: <br> <label class="dado"> ${sessionStorage.EMAIL_USUARIO} </label> <br> Telefone: <br> <label class="dado"> ${sessionStorage.TELEFONE_USUARIO} <br> <br> </label> <button class="sair" onclick="limparSessao()"> SAIR </button>`
+    
+    if (!sessionStorage.ID_USUARIO) {
+      window.location.replace("login.html");
+    }else{
+      subtitulo.innerHTML = `${sessionStorage.MERCADO_USUARIO} - leituras dos sensores ultrassônicos das zonas de fila`
+    }
 
     function perfil() {
         let painel = document.getElementById("user_info")
