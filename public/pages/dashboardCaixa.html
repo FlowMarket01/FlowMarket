@@ -286,20 +286,13 @@
           series[nomeCaixa] = new Array(24).fill(0);
         }
 
-        const nivelNumerico = MAPA_NIVEL[registro.nivel?.toLowerCase()] || 0;
-        const inicioEvento = new Date(registro.inicio).getTime();
-        const fimEvento = registro.fim
-        ? new Date(registro.fim).getTime()
-        : inicioEvento + 5 * 60 * 1000;
-          
-        if (registro.fim) {
-          fimEvento = new Date(registro.fim).getTime();
-        } else {
-          fimEvento = agoraMs;
-        }
-        for (let s = 0; s < 24; s++) {/*Aqui vai medir se o evento lá em cima engloba esse horário*/
-          const inicioSlot = timestampsSlots[s];
-          const fimSlot = inicioSlot + 3600000;
+        var chaveNivel = registro.nivel ? registro.nivel.toLowerCase() : "vazio";
+        var nivelNumerico = MAPA_NIVEL[chaveNivel] !== undefined ? MAPA_NIVEL[chaveNivel] : 0;
+        var instanteLeitura = new Date(registro.inicio).getTime();
+
+        for (var s = 0; s < 24; s++) {
+          var inicioSlot = timestampsSlots[s];
+          var fimSlot = inicioSlot + 3600000;
 
           if (instanteLeitura >= inicioSlot && instanteLeitura < fimSlot) {
             if (nivelNumerico > series[nomeCaixa][s]) {
