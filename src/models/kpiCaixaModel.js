@@ -12,8 +12,8 @@ function consultarQtdCaixaCheio(email) {
 
 function consultarImpactoEstimado(email) {
     var instrucaoSql = `
-    SELECT * FROM vw_kpi_impactto_estimado
-    WHERE u.email = ?;
+    SELECT * FROM vw_kpi_impacto_estimado
+    WHERE email = ?;
     `;
 
     return database.executar(instrucaoSql, [email]);
