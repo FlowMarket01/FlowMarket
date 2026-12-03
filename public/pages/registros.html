@@ -267,11 +267,16 @@
                                     let data = new Date(json[i].data);
                                     console.log(data.getDate())
                                     let data_formatada = (data.getDate()) + '/' + (data.getMonth());
+                                    let duracao_formatada = (duracao/60).toFixed(0);
+                                    
+                                    if(duracao_formatada == 0){
+                                        duracao_formatada = 1
+                                    }
                                     
                                     registros_box.innerHTML += `
                             <div class="conteinerDisposto01">
                                 <div class="colunaCaixa">${caixa}</div>
-                                <div class="colunaInicio">${(duracao/60).toFixed(0)} min</div>
+                                <div class="colunaInicio">${duracao_formatada} min</div>
                                 <div class="colunaData">${data_formatada}</div>
                                 <div class="colunaStatus">
                                 <div class="blocosdeStatusRegistro statusCritico"> Cheio </div>
@@ -304,4 +309,5 @@
             }
 
             atualizar_registros();
+            setInterval(atualizar_registros(), 1000);
 </script>
