@@ -662,3 +662,12 @@ body{
 .submitButton:active {
     transform: translateY(1px);
 }
+
+.errorMessage{
+    font-size: 29px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}

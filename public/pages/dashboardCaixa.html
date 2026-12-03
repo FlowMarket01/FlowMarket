@@ -45,6 +45,8 @@
     </div>
 
   </header>
+  
+  <p id="dashboardMessage" role="status" aria-live="polite" class="errorMessage"></p>
 
   <main class="mainDash">
 
@@ -58,10 +60,8 @@
       </div>
     </div>
 
-    <p id="dashboardMessage" role="status" aria-live="polite"></p>
-
     <!-- KPIs -->
-    <section class="sectionKpis">
+    <section class="sectionKpis" id="sectionKpis">
       <div class="kpisDiv" id="cardKpi_FilasCaixas">
 
         <div class="cardKpi" id="cardKpi_CaixasFilaCheiaAgora">
@@ -227,7 +227,7 @@
     }
 
     function mostrarMensagem(texto) {
-      document.getElementById("dashboardMessage").textContent = texto;
+      document.getElementById("dashboardMessage").innerHTML = texto;
     }
 
     // Transforma minutos em texto, ex.: 75 vira "1h 15min"
@@ -461,7 +461,9 @@
 
         mostrarMensagem("");
       } catch (erro) {
-        mostrarMensagem("Erro ao carregar o dashboard de caixas: " + erro.message);
+        mostrarMensagem(erro.message + `<br>Entraremos em contato em até 24 horas para a configuração de seu sistema`);
+        sectionKpis.innerHTML = '';
+        sectionGraficoCaixa.innerHTML = '';
       }
     }
 
