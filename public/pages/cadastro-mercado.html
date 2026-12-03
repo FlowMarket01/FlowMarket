@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - Mercado</title>
     <link rel="stylesheet" href="../css/style-cadastro.css">
+    <script src="../js/sessao.js"></script>
 </head>
 
-<body>
+<body onload="checkLogin()">
     <div class="header">
         <img class="icone-carrinho" src="../img/carrinho.png" alt="Ícone de carrinho de compras">
         <h1 class="title">Flow<span style="color: #6AAE48">market</span></h1>
@@ -40,17 +41,17 @@
             <div class="opcoes-porte">
 
                 <label for="porte_grande">
-                    <input type="radio" id="porte_grande" value="grande" name="porte">
+                    <input type="radio" id="porte_grande" value="1" name="porte">
                     Grande Porte
                 </label>
 
                 <label for="porte_medio">
-                    <input type="radio" id="porte_medio" value="medio" name="porte">
+                    <input type="radio" id="porte_medio" value="2" name="porte">
                     Médio Porte
                 </label>
 
                 <label for="porte_pequeno">
-                    <input type="radio" id="porte_pequeno" value="pequeno" name="porte">
+                    <input type="radio" id="porte_pequeno" value="3" name="porte">
                     Pequeno Porte
                 </label>
 
@@ -145,6 +146,7 @@
                     cnpjServer: dados_cadastro_mercado.cnpj,
                     nomeServer: dados_cadastro_mercado.nome_fantasia,
                     razaoServer: dados_cadastro_mercado.razao_social,
+                    porteServer: dados_cadastro_mercado.porte_loja,
                     emailServer: sessionStorage.EMAIL_USUARIO,
                     senhaServer: sessionStorage.SENHA_USUARIO
                 }),
