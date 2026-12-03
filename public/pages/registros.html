@@ -270,8 +270,7 @@
                                 let caixa = json[i].descricao;
                                 let duracao = json[i].duracao;
                                 let data = new Date(json[i].data);
-                                console.log(data.getDate())
-                                let data_formatada = (data.getDate()) + '/' + (data.getMonth());
+                                let data_formatada = (data.getDate()) + '/' + (data.getMonth() + 1);
                                 let duracao_formatada = (duracao / 60).toFixed(0);
 
                                 if (duracao_formatada == 0) {

@@ -10,19 +10,23 @@ function consultarQtdCaixaCheio(req, res) {
             }
 
             var resultadoConsulta = [];
-            var quantidade = resultado.length;
+            var quantidade = resultado.quantidade;
 
             for (var i = 0; i < resultado.length; i++) {
                 resultadoConsulta.push({
                     id_caixa: resultado[i].id_caixa,
-                    descricao: resultado[i].descricao
+                    descricao: resultado[i].descricao,
+                    cheio: resultado[i].caixa_cheia
                 });
             }
+
+            console.log(resultado)
 
             return res.json({
                 periodo: "ultimas_24_horas",
                 resultadoConsulta: resultadoConsulta,
-                quantidade: quantidade
+                quantidade : resultado[0].qtd_caixas_cheias,
+                total: resultado[0].total_caixas
             });
         })
         .catch(function (erro) {
