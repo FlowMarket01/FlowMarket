@@ -60,8 +60,10 @@
 
         <div class="campo">
             <label for="ipt_conf_senha">Confirmar senha</label>
-            <input type="password" id="ipt_conf_senha" class="form-input" placeholder="Repita sua senha"
+            <div class="campo-senha"><input type="password" id="ipt_conf_senha" class="form-input" placeholder="Repita sua senha"
                 oninput="confirmarSenha()" required>
+                <button type="button" id="visualizar_senha" onclick="visualizarConfSenha()">👁</button>
+            </div>
             <p id="msg_conf_senha" class="msg-validacao"></p>
         </div>
 
@@ -80,8 +82,8 @@
         </div>
 
         <div>
-            <p id="mensagem_erro" class="mensagemErro" role="alert" aria-live="polite" hidden> </p>
-            <p class="form-text">
+            <p id="mensagem_erro" class="mensagemErro" role="alert" aria-live="polite" hidden></p>
+            <p class="form-info">
                 Ao criar a conta, você concorda com os Termos de Uso e com o tratamento de dados previsto na LGPD.
             </p>   
         </div>
@@ -217,7 +219,6 @@
             }
         }
 
-        //acima a validação de senha 
         function visualizarSenha() {
             let tipo_senha = ipt_senha.type;
 
@@ -225,6 +226,16 @@
                 ipt_senha.type = 'text'
             } else {
                 ipt_senha.type = 'password'
+            }
+        }
+
+        function visualizarConfSenha() {
+            let tipo_senha = ipt_conf_senha.type;
+
+            if (tipo_senha == 'password') {
+                ipt_conf_senha.type = 'text'
+            } else {
+                ipt_conf_senha.type = 'password'
             }
         }
 
