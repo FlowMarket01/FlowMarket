@@ -540,6 +540,31 @@ body{
     animation: surgir 0.3s ease forwards;
 }
 
+.btn-fechar {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+
+  background-color: #0F4C3A;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+
+  width: 32px;
+  height: 32px;
+  font-weight: bold;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-fechar:hover {
+  transform: scale(1.15);
+}
+
 @keyframes surgir {
     to {
         opacity: 1;

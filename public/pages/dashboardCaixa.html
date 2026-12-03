@@ -55,7 +55,7 @@
       <div class="tituloDash">
         <h1 id="tituloPeriodo">Filas dos caixas - últimas 24 horas</h1>
         <p id="subtitulo">
-         ... - leituras dos sensores ultrassônicos das zonas de fila
+          ... - leituras dos sensores ultrassônicos das zonas de fila
         </p>
       </div>
     </div>
@@ -141,10 +141,14 @@
 
   <div id="supportCover" class="cover" onclick="fecharCover(event)">
     <form id="supportForm" class="formSuporte">
+      <button type="button" class="btn-fechar" onclick="fecharSuporte()"
+        aria-label="Fechar janela de suporte">X</button>
+
       <div class="formHeader">
         <h1>Canal de contato</h1>
         <p>Canal para comunicação de possíveis falhas, dúvidas e observações</p>
       </div>
+
 
       <div class="campoForm">
         <label for="nomeCompleto">Nome completo</label>
@@ -182,7 +186,7 @@
     // Porteiro da página: sem login, volta para a tela de login
     if (!sessionStorage.ID_USUARIO) {
       window.location.replace("login.html");
-    }else{
+    } else {
       subtitulo.innerHTML = `${sessionStorage.MERCADO_USUARIO} - leituras dos sensores ultrassônicos das zonas de fila`
     }
 
@@ -208,7 +212,12 @@
     }
 
     function suporteForm() {
+      preencherDadosContato(document.getElementById("supportForm"));
       document.getElementById("supportCover").style.display = "flex";
+    }
+
+    function fecharSuporte() {
+      document.getElementById("supportCover").style.display = "none";
     }
 
     function fecharCover(event) {
@@ -541,6 +550,18 @@
           document.getElementById("h1_impactoEstimado").textContent = "--";
         });
     }
+
+    function atualizarKpis() {
+      carregarKpiCaixaCheio();
+      carregarKpiImpactoEstimado();
+
+      setInterval(function () {
+        carregarKpiCaixaCheio();
+        carregarKpiImpactoEstimado();
+      }, 120000);
+    }
+
+    atualizarKpis();
 
     // Troca o caixa exibido no gráfico de linhas
     document.getElementById("sltCaixas").addEventListener("change", function () {
