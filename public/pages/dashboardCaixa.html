@@ -202,6 +202,7 @@
     };
 
     var estadosFila = ["Vazio", "Leve", "Moderado", "Cheio"];
+    var LIMITE_MINUTOS_FILA_CHEIA = 15;
     var caixaSeries = {};
 
     // ===== Funções auxiliares =====
@@ -334,6 +335,46 @@
       border: { display: false }
     };
 
+    function desenharFaixaAmarela(grafico, valorInferior, valorSuperior) {
+      var areaGrafico = grafico.chartArea;
+      if (!areaGrafico) return;
+
+      var escalaY = grafico.scales.y;
+      var limiteSuperiorY = escalaY.getPixelForValue(valorSuperior);
+      var limiteInferiorY = escalaY.getPixelForValue(valorInferior);
+
+      grafico.ctx.save();
+      grafico.ctx.fillStyle = "rgba(255, 255, 0, 0.14)";
+      grafico.ctx.fillRect(
+        areaGrafico.left,
+        limiteSuperiorY,
+        areaGrafico.right - areaGrafico.left,
+        limiteInferiorY - limiteSuperiorY
+      );
+      grafico.ctx.restore();
+    }
+
+    var pluginFaixaModeradoCheio = {
+      id: "faixa-moderado-cheio",
+      beforeDatasetsDraw: function (grafico) {
+        desenharFaixaAmarela(grafico, MAPA_NIVEL.moderado, MAPA_NIVEL.cheio);
+      }
+    };
+
+    var pluginFaixaAcimaDoLimite = {
+      id: "faixa-acima-do-limite",
+      beforeDatasetsDraw: function (grafico) {
+        var dados = grafico.data.datasets[0].data;
+        var possuiBarraAcimaDoLimite = dados.some(function (valor) {
+          return Number(valor) > LIMITE_MINUTOS_FILA_CHEIA;
+        });
+
+        if (possuiBarraAcimaDoLimite) {
+          desenharFaixaAmarela(grafico, LIMITE_MINUTOS_FILA_CHEIA, grafico.scales.y.max);
+        }
+      }
+    };
+
     // ===== Gráfico 1: caixas com maior tempo em fila cheia (barras, últimas 24 h) =====
 
     var graficoBarraCaixa = new Chart(document.getElementById("graficoBarraCaixaMaiorTempo"), {
@@ -348,6 +389,7 @@
           maxBarThickness: 42
         }]
       },
+      plugins: [pluginFaixaAcimaDoLimite],
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -382,6 +424,7 @@
           pointHitRadius: 12
         }]
       },
+      plugins: [pluginFaixaModeradoCheio],
       options: {
         responsive: true,
         maintainAspectRatio: false,
