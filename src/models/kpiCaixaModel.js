@@ -4,7 +4,7 @@ function consultarQtdCaixaCheio(email) {
 
     var instrucaoSql = `
     SELECT * FROM vw_kpi_caixa_cheio
-    WHERE u.email = ?;
+    WHERE email = ?;
     `;
 
     return database.executar(instrucaoSql, [email]);
