@@ -24,7 +24,8 @@ function autenticar(req, res) {
                                         email: resultadoAutenticar[0].email,
                                         nome: resultadoAutenticar[0].nome_completo,
                                         senha: resultadoAutenticar[0].senha,
-                                        telefone: resultadoAutenticar[0].telefone
+                                        telefone: resultadoAutenticar[0].telefone,
+                                        mercado: resultadoAutenticar[0].mercado
                                     });
                     } else if (resultadoAutenticar.length == 0) {
                         res.status(403).send("Email e/ou senha inválido(s)");

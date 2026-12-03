@@ -52,8 +52,8 @@
     <div class="topoDash">
       <div class="tituloDash">
         <h1 id="tituloPeriodo">Filas dos caixas - últimas 24 horas</h1>
-        <p>
-          Mercado Caramico - leituras dos sensores ultrassônicos das zonas de fila
+        <p id="subtitulo">
+         ... - leituras dos sensores ultrassônicos das zonas de fila
         </p>
       </div>
     </div>
@@ -182,6 +182,8 @@
     // Porteiro da página: sem login, volta para a tela de login
     if (!sessionStorage.ID_USUARIO) {
       window.location.replace("login.html");
+    }else{
+      subtitulo.innerHTML = `${sessionStorage.MERCADO_USUARIO} - leituras dos sensores ultrassônicos das zonas de fila`
     }
 
     user_info.innerHTML += `Nome: <br> <label class="dado"> ${sessionStorage.NOME_USUARIO} </label> <br> Email: <br> <label class="dado"> ${sessionStorage.EMAIL_USUARIO} </label> <br> Telefone: <br> <label class="dado"> ${sessionStorage.TELEFONE_USUARIO} <br> <br> </label> <button class="sair" onclick="limparSessao()"> SAIR </button>`;
