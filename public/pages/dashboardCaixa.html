@@ -491,7 +491,7 @@
         })
 
         .then(function (resultado) {
-          console.log(resultado);
+          // console.log(resultado);
           let h1_caixasFilaCheiaAgora = document.getElementById("h1_caixasFilaCheiaAgora");
           let p_caixasFilaCheiaAgora = document.getElementById("p_caixasFilaCheiaAgora");
           h1_caixasFilaCheiaAgora.textContent = resultado.quantidade + ' de ' + resultado.total;
@@ -501,8 +501,10 @@
             p_caixasFilaCheiaAgora.textContent = "Nenhum caixa com fila cheia.";
           } else {
             for (let i = 0; i < resultado.resultadoConsulta.length; i++) {
-              p_caixasFilaCheiaAgora.textContent +=
+              if(resultado.resultadoConsulta[i].cheio == 1){
+                p_caixasFilaCheiaAgora.textContent +=
                 resultado.resultadoConsulta[i].descricao + " | ";
+              }     
             }
           }
         })
