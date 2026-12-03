@@ -4,7 +4,7 @@ function limparSessao() {
 }
 
 function checkLogin(){
-    if (sessionStorage.ID_USUARIO || sessionStorage.EMAIL_USUARIO) {
+    if (sessionStorage.ID_USUARIO && sessionStorage.EMAIL_USUARIO && sessionStorage.ID_USUARIO) {
       window.location.replace("dashboardCaixa.html");
     }
 }

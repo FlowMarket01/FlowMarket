@@ -47,7 +47,8 @@
 
         <div class="campo">
             <label for="ipt_senha">Senha</label>
-            <div class="campo-senha"><input type="password" id="ipt_senha" class="form-input"
+            <div class="campo-senha">
+                <input type="password" id="ipt_senha" class="form-input"
                     placeholder="Mínimo de 8 caracteres" oninput="validarSenha(); confirmarSenha()" required>
                 <button type="button" id="visualizar_senha" onclick="visualizarSenha()">👁</button>
             </div>
@@ -60,8 +61,11 @@
 
         <div class="campo">
             <label for="ipt_conf_senha">Confirmar senha</label>
+            <div class="campo-senha">
             <input type="password" id="ipt_conf_senha" class="form-input" placeholder="Repita sua senha"
                 oninput="confirmarSenha()" required>
+                <button type="button" id="visualizar_senha" onclick="visualizarSenhaConfirmar()">👁</button>
+            </div>
             <p id="msg_conf_senha" class="msg-validacao"></p>
         </div>
 
@@ -212,7 +216,7 @@
                 senha_8carcteres.className = 'msg-valida'
             } else {
                 letramaiuscula_minuscula.style.color = 'red';
-                letramaiuscula_minuscula.innerHTML="A senha deve conter no mínimo 2 letras manúsculas e duas letras maiúsculas"
+                letramaiuscula_minuscula.innerHTML="A senha deve conter no mínimo 2 letras maiúsculas e duas letras maiúsculas"
                 senha_8carcteres.className = 'msg-validacao'
             }
         }
@@ -225,6 +229,16 @@
                 ipt_senha.type = 'text'
             } else {
                 ipt_senha.type = 'password'
+            }
+        }
+
+        function visualizarSenhaConfirmar() {
+            let tipo_senha = ipt_conf_senha.type;
+
+            if (tipo_senha == 'password') {
+                ipt_conf_senha.type = 'text'
+            } else {
+                ipt_conf_senha.type = 'password'
             }
         }
 
