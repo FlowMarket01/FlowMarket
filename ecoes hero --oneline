@@ -1,0 +1,336 @@
+[33m0b31764[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32msiteInstitucional[m[33m, [m[1;32mmain[m[33m, [m[1;32mKpiGeral[m[33m)[m Merge pull request #107 from FlowMarket01/fix/login
+[33m310f1b1[m[33m ([m[1;31morigin/fix/login[m[33m)[m refac: Reformulação de lógica de registros
+[33m89dcf54[m Merge pull request #106 from FlowMarket01/testes_victor
+[33m2d5d077[m[33m ([m[1;31morigin/testes_victor[m[33m)[m featch corrigindo erros dos minutos da dashboard geral
+[33m6720e8b[m Merge pull request #105 from FlowMarket01/testes_victor
+[33m0ca1f33[m featch corrigindo erros dos minutos da dashboard geral
+[33maab2763[m Merge pull request #104 from FlowMarket01/fix/login
+[33m44d353b[m refac: Formatação de duração para segundos
+[33md0f6b8c[m Merge pull request #103 from FlowMarket01/testes_victor
+[33m1633e5b[m featch reparando oo auto preenchimento da abertura de chamado
+[33me921d1f[m Merge pull request #102 from FlowMarket01/fix/kpis-caixa-24horas
+[33mbac4620[m Ajuste exibição kpi impacto financeiro
+[33m731a50c[m[33m ([m[1;32mAlimentarCaixa[m[33m)[m refac: refatorando controller e model de dashboard caixa 24h
+[33m63a37d4[m Merge pull request #101 from FlowMarket01/AlimentarCaixa
+[33m546c150[m[33m ([m[1;31morigin/AlimentarCaixa[m[33m)[m Back da dashboard de caixa
+[33m8334d01[m Merge branch 'main' of https://github.com/FlowMarket01/FlowMarket into AlimentarCaixa
+[33m3067416[m Merge pull request #100 from FlowMarket01/AlimentarLinha
+[33m71f3bf1[m[33m ([m[1;31morigin/AlimentarLinha[m[33m, [m[1;32mAlimentarLinha[m[33m)[m Alimentando gráfico de linha
+[33m640fe5f[m Merge branch 'main' of https://github.com/FlowMarket01/FlowMarket into AlimentarLinha
+[33m20d3693[m Merge pull request #99 from FlowMarket01/fix/login
+[33m3d13aba[m Merge branch 'main' into fix/login
+[33m9227f98[m feat: Mensagem de erro em cadastros sem registros
+[33m610dbe5[m Merge pull request #98 from FlowMarket01/feat/chamada-kpi-24hora
+[33m24fb219[m feat: adiciona chamada das kpis de caixas cheios e impacto estimado
+[33mc883ee0[m Merge pull request #97 from FlowMarket01/fix/validacao-senha-cadastro
+[33mfd93cad[m fix: arrumando texto da mensagem de validação de senha - página cadastro
+[33m4e7f40c[m[33m ([m[1;32mCorrecaoSuporte[m[33m)[m Merge pull request #95 from FlowMarket01/fix/ajuste-elementos-cadastro
+[33m5f1b58e[m Merge pull request #96 from FlowMarket01/branc-dashboradGeral
+[33m702d4d1[m Merge branch 'main' into fix/ajuste-elementos-cadastro
+[33me4b1b2d[m[33m ([m[1;31morigin/branc-dashboradGeral[m[33m)[m adicionando o preenchimento automático nos chamados
+[33m448edfd[m fix: ajuste de espaçamento de elementos, textos e visualização da confirmação de senha - página cadastro
+[33m1dea0fe[m feat: botão de visualizar senha na aba de login
+[33m1e001fb[m Merge pull request #94 from FlowMarket01/CorrecaoSuporte
+[33m6a9ae6b[m[33m ([m[1;31morigin/CorrecaoSuporte[m[33m)[m Merge branch 'main' into CorrecaoSuporte
+[33mbfa1ef2[m Adicionando botao de sair no formulário
+[33m5e9727f[m Merge pull request #93 from FlowMarket01/branc-dashboradGeral
+[33m0287dd3[m Merge pull request #92 from FlowMarket01/fix/login
+[33md4e2daf[m fix: Correção de redirecionamento de página de login. feat: Adição de botão para visualizar confirmação de senha
+[33m15063ef[m adicionando preenchimento no campo de entrar em contato
+[33md3edaf5[m Merge pull request #91 from FlowMarket01/fix/login
+[33m300c9c2[m fix: redirecionamento de página de login para dashboard em conta logada
+[33m26762d5[m style: cursor ponteiro em imagem de headset
+[33m2c05b26[m Merge pull request #90 from FlowMarket01/fix/login
+[33m2113dbc[m fix: Posicionamento de botão X em aba de perfil
+[33m3a2a4d3[m Merge pull request #89 from FlowMarket01/fix/login
+[33mb164f1e[m fix: Alteração de nome de mercado nos subtitulos e armazenamento de tal
+[33m178e3df[m feat: armazenamento de nome do mercado em sessionStorage
+[33m8c77a2d[m Merge pull request #88 from FlowMarket01/fix/placeholder
+[33m6f519cf[m Merge branch 'main' into fix/placeholder
+[33mb00351b[m Merge pull request #87 from FlowMarket01/fix/login
+[33maaaae07[m fix: consertando placeolder da página de login
+[33mfa80977[m feat: Criptografia de Senha
+[33md136ab9[m Merge pull request #86 from FlowMarket01/fix/visualizar-senha-login
+[33md4689d1[m fix: Ajusta função de visualizar senha na página de login
+[33m79b9e18[m Merge pull request #85 from FlowMarket01/fix/login
+[33mc4a038a[m feat: Cadastro de porte do mercado
+[33me8181c0[m Merge pull request #84 from FlowMarket01/feat/exibicao-kpis-caixa
+[33mca28548[m feat: Adicionando caminho da kpi impacto estimado e conectando as duas kpis ao front end
+[33m57b7f4f[m Merge pull request #83 from FlowMarket01/branc-dashboradGeral
+[33m5f26c8c[m .
+[33mf3f021f[m terminando de comitar o código(minha parte )
+[33m40a8ec8[m Atualiza dashboardCaixaController
+[33m40476f5[m Merge pull request #82 from FlowMarket01/MinhaUltimaBranch
+[33m79f7898[m[33m ([m[1;31morigin/MinhaUltimaBranch[m[33m, [m[1;32mMinhaUltimaBranch[m[33m)[m Refatorando o antigo config js
+[33m7314cf2[m Refatorando o antigo config js
+[33mddb4c4b[m Merge pull request #80 from FlowMarket01/feat/kpis-caixa
+[33m3483a44[m Merge branch 'main' into feat/kpis-caixa
+[33m6bbf1bf[m Merge pull request #81 from FlowMarket01/KpiGeral
+[33m876dbe4[m[33m ([m[1;31morigin/KpiGeral[m[33m)[m Alimentando KPIS da dashboard Geral
+[33m6bccc1d[m feat: adicionando models, controllers e routes das KPIs da dashboard 24 horas
+[33mbf37bf5[m Merge pull request #79 from FlowMarket01/feat/kpi2
+[33mbb1933f[m[33m ([m[1;31morigin/feat/kpi2[m[33m)[m feat: Adiciona models, controllers e routes da kpi 2 da dashboard caixa
+[33mb7ab581[m Merge pull request #78 from FlowMarket01/style/caixaResponsivo
+[33mc4b8210[m[33m ([m[1;31morigin/style/caixaResponsivo[m[33m)[m style: Barra lateral exibida acima dos gráficos
+[33m9a23da1[m Merge branch 'main' into feat/kpi2
+[33m55bb445[m Adicionando, models, controllers e routes da kpi 2
+[33mf64918f[m Merge pull request #76 from FlowMarket01/branc-dashboradGeral
+[33m41650e4[m fazendo os gráficos de dashboard caixa e geral funcionando
+[33m5db673e[m Testando
+[33m96bdd96[m adicionando novas modificações de back end para dashboard caixa
+[33mf8c641b[m adicionando funcionamento do dashboard caixa
+[33mc6665fb[m back-end teste feito, falta implementar os dados no gráfico
+[33m701ddae[m Refinando SELECT para linhaCaixa
+[33m17ae01a[m Formatando SELECT para linhaCaixa
+[33m0852d81[m Configurando fim da leitura no js
+[33m7b962ac[m Merge pull request #75 from FlowMarket01/feat/alertas
+[33mc3f0109[m[33m ([m[1;31morigin/feat/alertas[m[33m)[m refac: Atualização para coleta de registros de cada usuário
+[33mda95ffe[m Merge pull request #74 from FlowMarket01/dashCaixa
+[33mef8ad1b[m[33m ([m[1;31morigin/dashCaixa[m[33m, [m[1;32mdashCaixa[m[33m)[m Restaurando Back-end caixa
+[33m535fb4f[m Merge pull request #73 from FlowMarket01/feat/kpi-caixa-cheio
+[33m20ced41[m[33m ([m[1;31morigin/feat/kpi-caixa-cheio[m[33m)[m Merge branch 'main' into feat/kpi-caixa-cheio
+[33m760a651[m Restaurando back-end da dashboard de caixa - banco está errado
+[33maaec425[m feat: Criação da kpi 1 da dashboard caixa com requisição ao banco de dados
+[33m05cf201[m Restaurando back-end da dashboard de caixa - banco está errado
+[33m9dd7e51[m Merge pull request #72 from FlowMarket01/AlimentarLinha
+[33m12496f3[m Merge branch 'main' into AlimentarLinha
+[33m66cf895[m Merge pull request #71 from FlowMarket01/branc-dashboradGeral
+[33mf27947e[m Alimentando dashboard de Caixa
+[33m0f583d4[m adicionando back end da dashboard geral
+[33m2326dcc[m Merge pull request #70 from FlowMarket01/feat/alertas
+[33m261ce68[m refac: Formatação de duração de alertas por minuto
+[33mac94c37[m Merge pull request #68 from FlowMarket01/feat/alertas
+[33m4bba479[m Iniciando caminho da kpi de caixa cheio
+[33mbdce401[m Merge pull request #69 from FlowMarket01/feat/grafico-pizza-geral
+[33md3321a9[m Adicionando gráfico de pizza na página de visão geral
+[33mf9da306[m refac: Remoção de aba para seleção de unidades após alteração de regra de negócio
+[33mbf73bd5[m feat: back-end para select dos registros
+[33mf414156[m Merge pull request #67 from FlowMarket01/style/caixaResponsivo
+[33m131cf5a[m Merge pull request #66 from FlowMarket01/aprimoramento_cadastro
+[33md03d5d9[m Dashboard caixa - Adicionando alimentação na propria pag html
+[33mda27d7a[m style: Responsividade da dashboard de caixas e sombreamento de elementos
+[33m20b7ac1[m[33m ([m[1;31morigin/aprimoramento_cadastro[m[33m)[m refatorando códigos do dashboard
+[33me941fa0[m fix: Cadastro agora redireciona para o login
+[33m3693d86[m Merge pull request #65 from FlowMarket01/feat/corredorRemove
+[33m4439ed0[m refac: Remoção de arquivos de corredores
+[33m5151b5f[m Merge pull request #64 from FlowMarket01/feat/corredorRemove
+[33ma27afe9[m fix
+[33m83f3950[m[33m ([m[1;32mlinhaCaixaAlimento[m[33m)[m Merge pull request #63 from FlowMarket01/aprimoramento_cadastro
+[33ma5370cf[m simplificando dashboard controlers
+[33mf6095d2[m retirando o premisse all
+[33md3e75e3[m adicionando comentários do funcionamento dos models
+[33m98d0506[m adicionando back-end do gráfico de caixa
+[33m6799198[m[33m ([m[1;31morigin/Feat/corredorRemove[m[33m)[m style: Adição de botão de suporte em abas lateral e remoção de arquivos de corredor
+[33m646a859[m Merge pull request #62 from FlowMarket01/limpeza
+[33m7eb0a61[m Merge pull request #61 from FlowMarket01/feat/serviceDesk
+[33m4ad4c37[m feat: implementa funcionalidade de envio de formulário de suporte
+[33m745c982[m feat: implementa formulário de suporte e adiciona ícone de headset na dashboard
+[33m37c58a3[m Merge pull request #60 from FlowMarket01/feat/serviceDesk
+[33md25389a[m feat: adiciona rotas do service desk e funcionalidade de criação de tickets
+[33me517468[m[33m ([m[1;31morigin/limpeza[m[33m, [m[1;32mlimpeza[m[33m)[m Limpando CSS da Dashboard geral - removendo classes não usadas
+[33m5725ffa[m Merge pull request #59 from FlowMarket01/refac/calculadora
+[33m6035521[m Merge pull request #56 from FlowMarket01/Feat/cadastro
+[33m0d9eecc[m Merge pull request #58 from FlowMarket01/feat/dashCaixa
+[33mb48dd34[m Merge pull request #57 from FlowMarket01/DashBoard_geral
+[33m6345716[m[33m ([m[1;31morigin/Feat/dashCaixa[m[33m)[m feat: atualizando a dashboard
+[33m8999752[m feat: atualizando o CSS ta dashboard
+[33ma237388[m Css DashGeral
+[33m6a8c532[m[33m ([m[1;31morigin/refac/calculadora[m[33m)[m refac: ajustar a exibição do preço do ticket e melhorar a disposição da seção de entrada
+[33mc09f751[m[33m ([m[1;31morigin/Feat/cadastro[m[33m)[m refac: Atualização de queries de BD conforme novo banco
+[33madb8f55[m Configurando segundo espaco de grafico html na secao DashBoardGeral
+[33m78fcb46[m Estlizando nova versao Dash Geral css
+[33md92cadf[m Escopo da dashboard de visao geral - css
+[33mb723234[m Merge pull request #55 from FlowMarket01/DashBoard_geral
+[33md7af885[m Escopo da dashboard de visao geral - html
+[33m939c2a0[m Merge pull request #54 from FlowMarket01/refac/calculadora
+[33mffd751e[m refac: atualizar a seção da calculadora e aprimorar a experiência de entrada do usuário
+[33mc889a12[m Merge pull request #53 from FlowMarket01/style/secao-produto
+[33mc5275a0[m style: Ajustando espaçamento interno das seções produto e sobre nós, alterando texto do botão da seção cta
+[33mf08cdbc[m Merge pull request #52 from FlowMarket01/style/secao-comofunciona
+[33m524c31d[m[33m ([m[1;31morigin/style/secao-comofunciona[m[33m)[m style: ajustando o espaçamento interno da seção como funciona
+[33mc38de7f[m Merge pull request #51 from FlowMarket01/aprimoramento_cadastro
+[33m9eacb84[m arrumando a quantidade de caracteres no nome
+[33mcdbdaf6[m Merge pull request #50 from FlowMarket01/aprimoramento_cadastro
+[33m2abca2e[m adicionando animações nas animações
+[33m287ac06[m Merge pull request #49 from FlowMarket01/branch_victor
+[33m16a5a32[m Merge branch 'main' of https://github.com/FlowMarket01/FlowMarket into branch_victor
+[33m9fa3be7[m Merge branch 'main' of https://github.com/FlowMarket01/FlowMarket into branch_victor
+[33m91b8e9f[m Merge pull request #48 from FlowMarket01/style/secao-problema
+[33mbd8341c[m Merge pull request #47 from FlowMarket01/style/secao-hero
+[33m432a4d0[m Merge pull request #46 from FlowMarket01/Feat/perfil
+[33m823cf99[m[33m ([m[1;31morigin/Feat/perfil[m[33m)[m feat: Barra lateral com a visualização de dados do perfil, validação de login no index, botão de log-out
+[33mba996ec[m Merge pull request #45 from FlowMarket01/Feat/cadastro
+[33m542c50d[m style: Ajustando espaçamento interno da seção Problema
+[33m9642ed9[m style: Ajustando espaçamento interno e adicionando hover aos botões da seção hero
+[33m1427444[m feat: Validação de dados duplicados e exibição de mensagem de erro
+[33m708431b[m Feat: Autenticação de usuário para login e mudanças de lógica na validação de login na dashboard
+[33m23851c2[m feat: Cadastro de mercado com base no id do usuário
+[33m6cfadee[m Merge pull request #44 from FlowMarket01/refac/dashCaixa
+[33m3f1f1c0[m style: adicionando estilos e estrutura para a página dashboardCaixa
+[33md2a7d58[m feat: Funcionalidade de cadastro de usuários no banco de dados. Bug fix nas validações
+[33m52b24cc[m Merge branch_victor remota
+[33m1c5080b[m fazendo o cabeçalho da dash acompanhar o scrol
+[33m5ecb953[m Merge pull request #43 from FlowMarket01/main
+[33m43d666b[m Merge pull request #42 from FlowMarket01/branch_victor
+[33m0ea01ce[m finalizado todas as validações visiveis para o cliente
+[33m4754428[m adicionando validação visivel no campo email
+[33mb2ba2e8[m adicionando validação visível em nome e sobrenome
+[33ma7f6420[m Merge branch 'main' of https://github.com/FlowMarket01/FlowMarket into branch_victor
+[33m157f20a[m adicionando validação mais clara os campos de nome e sobrenome e senha
+[33mf23ebeb[m Merge pull request #41 from FlowMarket01/renome_cargos
+[33m64ba8f5[m Renomeando cargos
+[33m77f7667[m feat: adiciona páginas de dashboard, login e registros com suas respectivas funcionalidades - Criado o arquivo dashboardCorredor.html para exibir dados do fluxo de corredores por meio de gráficos e indicadores-chave de desempenho (KPIs). - Desenvolvido o arquivo login.html para autenticação de usuários, incluindo validação de formulário e gerenciamento de sessões. - Implementado o arquivo registros.html para exibição de registros de alertas, com seleção de unidades e identificação de status críticos. - Adicionadas a configuração do banco de dados MySQL e os scripts de criação das tabelas para gerenciamento de usuários e empresas. - Criados o userController e o usuarioModel para gerenciar operações relacionadas aos usuários. - Configurado o sistema de rotas para a página principal (index).
+[33mdf960df[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End
+[33m8c29ff5[m feat: Fazendo merge de páginas de cadastro e ajustando direcionamento
+[33ma113eac[m Merge pull request #40 from FlowMarket01/feat/dash
+[33mb300071[m feat: atualizando dados de caixaSeries e array estadosFila para melhorar metricas do dash
+[33m6f3bf7a[m feat: adicionando campos e validações dos registros de dados do mercado
+[33mc53f53e[m feat: adicionando arquivo HTML da página de cadastro do mercado
+[33mb6f9371[m Merge branch 'main' into feat/pagina-cadastro
+[33m20d1d48[m fix: retirando registros e validações de dados das empresas da página de cadastro do usuário
+[33mb77c04e[m Merge pull request #37 from FlowMarket01/branch_teste_victor
+[33m6b7f910[m feat: adicionando a linkagem do botão visualizar
+[33mdc8f507[m detalhe dos micro titulos
+[33mfb2501f[m Merge pull request #35 from FlowMarket01/feat/dash
+[33m3076dfa[m feat: integrando js do dashboard de caixa no html
+[33mc358d1c[m Merge pull request #34 from FlowMarket01/feat/home-redimensão
+[33mcc1bfa5[m style: Redimensionamento de elementos da calculadora, seção como funciona, sobre nós e footer
+[33m1b88adf[m Merge pull request #33 from FlowMarket01/revert-32-feat/sidebar
+[33mee14250[m Revert "style: Redimensionamento do relatório na dashboard, adaptação das cores"
+[33m0f69a71[m Merge pull request #32 from FlowMarket01/feat/sidebar
+[33me4ba727[m style: Redimensionamento de calculadora, footer e Seção "Como funciona"
+[33m668af10[m style: Redimensionamento de home principal
+[33m24fee15[m style: Redimensionamento do relatório na dashboard, adaptação das cores de botão selecionado na barra lateral
+[33meb8f5d1[m Merge pull request #31 from FlowMarket01/feat/registro
+[33m2319535[m style: atualizando o style da página registros de alertas
+[33m3c75a41[m feat: Atualizando a página registros de alerta
+[33m76a2510[m Merge pull request #30 from FlowMarket01/feat/registro
+[33maa97533[m style: adicionando CSS da pagina de Alertas de Registros Atualizada
+[33m1b1c27c[m feat: adicionando HTML da pagina de Alertas de Registros Atualizada
+[33mb400c72[m Merge pull request #28 from FlowMarket01/teste_victor
+[33mcbcb35b[m Merge branch 'main' into teste_victor
+[33md7f9585[m adicionando link no botão visualizar e voltanto o método de segurança da página
+[33m8223889[m adicionando link no botão visualizar
+[33m155128a[m retirando o método hidden do código
+[33m1961b55[m Merge pull request #27 from FlowMarket01/feat/sidebar
+[33m5e3aef9[m Merge branch 'main' into feat/sidebar
+[33m626d556[m Merge pull request #26 from FlowMarket01/teste_victor
+[33me7f7d25[m Merge pull request #25 from FlowMarket01/feat/registro
+[33m21347ed[m style: Mudança de tamanho de gráficos para melhor visualização
+[33m14049a0[m style: Alteração de cores de botões selecionados conforme a página e Readaptação de tamanho de elementos da Dashboard
+[33m5b066ef[m style: Alteração de cores de botões selecionados conforme a página e Readaptação de tamanho de elementos da Dashboard
+[33m80e8515[m adicionando a div de alerta, não consegui entender como fazer um js
+[33m97800b5[m adicionando alerta estático por enquanto
+[33mc89de99[m corrigindo b.o
+[33md24793d[m Linkcando os botões das deshboards
+[33mecb3eda[m sub textos - tamanho
+[33m3902c7a[m Stye: tamanho dos mini titulos
+[33md63c755[m adicionando o CSS da página registro
+[33m31f250d[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/registro
+[33me4ca7d7[m arrumando o degrade da página home
+[33ma8fdfe9[m feat: adicionando arquivo HTML da página alertas registros
+[33m67ede2f[m retirando imagem da home do site
+[33mb0e7939[m style: secao Hero redimenção
+[33m54b328f[m style: secaoProblema redimenção
+[33mc12d77f[m style: secaoProblema redimenção
+[33m3067165[m Merge pull request #24 from FlowMarket01/feat/dash
+[33m507c65a[m Merge branch 'main' into feat/dash
+[33m7af8f2e[m feat: add header com botões de navegações no dash de caixa
+[33m17a0b2b[m Merge pull request #22 from FlowMarket01/feat/sidebar
+[33m7b911aa[m style: atualizando layout e responsividade para dashboard
+[33mf868c42[m Merge pull request #23 from FlowMarket01/feat/dash
+[33mb451f5f[m refac: removendo header dos dash e atualizando redirecionamento de login
+[33mfc51e23[m style: colocando um grafico debaixo do outro
+[33mdf5cde4[m feat: separando os graficos em paginas diferentes
+[33m8dbc808[m style: Adaptação da dashboard com barra lateral, Mudanças de responsividade
+[33m530bc6e[m style: secaoProblema redimenção
+[33maa8d265[m style: secaoProblema redimenção
+[33mfd00497[m refac: voltando alterações
+[33m1ee4338[m style: redimencionamento secao problema
+[33m14cfbd5[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End
+[33m59d24c1[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End
+[33m3cdfa7e[m Merge pull request #21 from FlowMarket01/teste_victor
+[33mec25483[m arrumando tamanho do como funciona após o método zoom
+[33m1d802d8[m redimensionado secaoProblema
+[33m0756365[m problema novo do alcova
+[33mdce6eda[m feat: adicionando o método zoom para diminuir o tamanho do site
+[33m77361b8[m feat: redirencionando para login depois de cadastrado com sucesso
+[33m585b2ad[m feat: add login e mensagem de erro
+[33m5976c92[m Merge pull request #20 from FlowMarket01/feat/pagina-cadastro
+[33md17e13c[m Adicionando formatação do campo telefone e validação de email. Adição de localStorafe e botão para visualização da senha
+[33m57f4d06[m fix: atualizando links de cadastro e login  para navegacao entre paginas
+[33m0162917[m feat: implementa cabeçalho responsivo com navegação e botões de ação
+[33m9eb7722[m fix: ajustando estilos e responsividade da seção de gráficos
+[33m7038e27[m fix: ajustando estrutura de css e formatacao
+[33mb2d78eb[m fix: ajustando estrutura de css e formatacao
+[33md144116[m Merge pull request #19 from FlowMarket01/feat/calculadora
+[33m8dd4f7a[m Merge branch 'main' into feat/calculadora
+[33m58d2cd0[m feat: Adição do script para a funcionalidade da calculadora e alterações nas imagens
+[33m2a0d7c5[m feat: Adição da calculadora e sua estilização
+[33mf229f83[m Merge pull request #18 from FlowMarket01/feat/footer
+[33mb5bdbe8[m Merge Merge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/calculadora
+[33m16a56b1[m feat: adiconando icone
+[33m9c1af73[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/calculadora
+[33mc5aaa45[m feat: adiconando icone
+[33m30c67d2[m Adição de arquivos iniciais
+[33mb83cea1[m feat: adiconando icone e configurando borda dos botões
+[33mc2808c1[m Merge pull request #17 from FlowMarket01/feat/login
+[33m7cce3f0[m feat: adicionando as imagens da tela login
+[33m79d9cf9[m style: adicionando CSS de tela login
+[33m9b70746[m feat: estrutura da página de login
+[33mce62549[m Merge pull request #16 from FlowMarket01/feat/secao
+[33ma27061b[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/secao git pull origin mainMerge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/secao git pull origin main# especially if it merges an updated upstream into a topic branch. ~ ~ ~ ~ .git/MERGE_MSG[+] [unix] (19:30 21/10/2026)                   # especially if it merges an updated upstream into a topic branch. Merge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/secao git pull origin main# especially if it merges an updated upstream into a topic branch. ~ ~ ~ ~ .git/MERGE_MSG[+] [unix] (19:30 21/10/2026)                   # :wq# the commit.
+[33m489f0a5[m Ajustando o CSS  da sessão produto
+[33m7d5ab7e[m Ajustando o HTML da sessão produto
+[33m115ff22[m Merge pull request #15 from FlowMarket01/feat/pagina-cadastro
+[33mb16cd7d[m feat: Adicionando validações de nome completo e senha e formatação do campo CNPJ
+[33m2e9eee7[m Merge pull request #14 from FlowMarket01/feat/secao
+[33ma2d3aea[m Merge branch 'main' of https://github.com/FlowMarket01/Front-End into feat/secao 	# the commit.
+[33m800971b[m feat: Adicionando HTML  sessão produto
+[33m1daf85f[m feat: Adicionando CSS  sessão produto
+[33mb8ffc10[m Merge pull request #12 from FlowMarket01/feat/pagina-cadastro
+[33m3a3fc40[m feat: Adicionando arquivo CSS da página de cadastro
+[33m8766c9f[m feat: Adicionando arquivo HTML da página cadastro
+[33m3031268[m Merge pull request #11 from FlowMarket01/feat/secao-cta
+[33m3d5e712[m feat: Adicionando ícone de seta na seção CTA
+[33mb495a16[m feat: Adicionando estilo CSS da seção cta
+[33m8e187ee[m feat: Adicionando HTML da seção cta
+[33mb24f7a5[m Merge pull request #10 from FlowMarket01/teste_victor
+[33m61d239f[m Merge branch 'main' into teste_victor
+[33m9e93bc6[m descomitando o código e adicionando as imagens
+[33mee34516[m Merge pull request #9 from FlowMarket01/teste_victor
+[33m838b971[m adicionando sobre nós e como funciona comitados
+[33md25b06f[m Merge pull request #8 from FlowMarket01/feat/dash
+[33m3b91aa2[m style: add font family no style.css e backgroudcolor nos kpis do dash
+[33md31c375[m Merge pull request #7 from FlowMarket01/feat/secaoProblema
+[33mab177f5[m Merge branch 'main' into feat/secaoProblema
+[33mdf133aa[m Merge pull request #6 from FlowMarket01/feat/secaoHero
+[33m4252f42[m feat: adiciona css da secao Problema
+[33m5382094[m feat: adiciona html da secao Problema
+[33m5f19b26[m feat: adiciona css da secao hero
+[33m8880b37[m feat: adiciona css da secao hero
+[33md1cbad0[m feat: adiciona html da secao hero
+[33md347b37[m Merge pull request #5 from FlowMarket01/feat/dash
+[33m02229db[m feat: add valores aos cards de kpi e ajustando estilo da seção de kpi
+[33ma6a18f1[m feat: add função para determinar horario de pico de corredor
+[33m549eb4a[m feat: add função para identificar corredor mais ativo
+[33m1c2e356[m refac: refatorando código por lógica errada
+[33m5d899e5[m Merge pull request #4 from FlowMarket01/feat/dash
+[33m254c696[m feat: add atualizacao de kpi de total de corredor
+[33m679bc15[m feat: add mudança automatica de titulo em cards de kpis
+[33m32033cb[m feat: add layout e css de cards de kpis
+[33m5b2cad3[m Merge pull request #3 from FlowMarket01/dev
+[33m1fdc4e0[m style: add css global inicial
+[33m6b13593[m Merge pull request #2 from FlowMarket01/feat/dash
+[33mb9971a5[m feat: adicionando select de periodo de visualizacao de dados
+[33m8ac74b3[m Merge pull request #1 from FlowMarket01/feat/dash
+[33m12184cf[m feat: add grafico de linha do pico de ocupacoes dos caixas
+[33m99f504f[m feat: adicionando grafico em barra dos caixas com maior tempo em estado cheio
+[33m54bb462[m feat: adicionando grafico de pico do fluxo de corredores
+[33m67880f6[m feat: adicionando primeiro grafico de fluxo de corredores
+[33mb1a1e2c[m feat: adicionando configuracao de tooltip e escala pro chart
+[33mfefc063[m feat: dados mockados para corredores e caixas no dashboard
+[33me83b2b0[m style: adicionando estilo para pagina do dash
+[33mee9df59[m feat: add imagens para header
+[33m60eaf74[m feat: add html de dashboard
+[33ma458223[m feat: adicionando arquivos iniciais do projeto
