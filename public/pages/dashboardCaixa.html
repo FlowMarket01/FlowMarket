@@ -491,10 +491,10 @@
         })
 
         .then(function (resultado) {
+          console.log(resultado);
           let h1_caixasFilaCheiaAgora = document.getElementById("h1_caixasFilaCheiaAgora");
           let p_caixasFilaCheiaAgora = document.getElementById("p_caixasFilaCheiaAgora");
-
-          h1_caixasFilaCheiaAgora.textContent = resultado.quantidade;
+          h1_caixasFilaCheiaAgora.textContent = resultado.quantidade + ' de ' + resultado.total;
           p_caixasFilaCheiaAgora.textContent = "";
 
           if (resultado.quantidade === 0) {
@@ -561,7 +561,10 @@
       }, 120000);
     }
 
-    atualizarKpis();
+    setInterval(function () {
+        carregarKpiCaixaCheio();
+        carregarKpiImpactoEstimado();
+      }, 10000);
 
     // Troca o caixa exibido no gráfico de linhas
     document.getElementById("sltCaixas").addEventListener("change", function () {
