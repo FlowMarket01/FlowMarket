@@ -48,15 +48,11 @@
                         </section>
                         <section class="campoSenha">
                             <input type="password" id="ipt_password" placeholder="Mínimo de 6 caracteres" required>
-                            <!-- Ícone ilustrativo em texto; não revela/esconde a senha ainda. -->
-                            <span class="iconeOlho" aria-hidden="true">◉</span>
+                            <button type="button" id="visualizar_senha" onclick="visualizarSenha()">👁</button>
                         </section>
                     </section>
 
-                    <!--
-                        DESCOBERTA: Flexbox organiza os elementos filhos.
-                        O botão fica abaixo dos campos porque .formatacao usa flex-direction: column.
-                    -->
+
                     <button type="submit" class="containerSecundarioVerde">Entrar</button>
                 </section>
             </section>
@@ -67,6 +63,16 @@
     </section>
 
     <script>
+        function visualizarSenha() {
+            let tipo_senha = ipt_password.type;
+
+            if (tipo_senha == 'password') {
+                ipt_password.type = 'text'
+            } else {
+                ipt_password.type = 'password'
+            }
+        }
+
         function validarLogin(event) {
             event.preventDefault();
 
