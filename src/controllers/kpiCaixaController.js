@@ -15,7 +15,8 @@ function consultarQtdCaixaCheio(req, res) {
             for (var i = 0; i < resultado.length; i++) {
                 resultadoConsulta.push({
                     id_caixa: resultado[i].id_caixa,
-                    descricao: resultado[i].descricao
+                    descricao: resultado[i].descricao,
+                    cheio: resultado[i].caixa_cheia
                 });
             }
 
