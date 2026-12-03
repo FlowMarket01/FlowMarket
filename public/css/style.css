@@ -529,12 +529,12 @@ display: flex;
     background-color: #FBFDFC;
     display: flex;
     flex-direction: column;
-    height: 445px;
+    height: 600px;
 }
 
 .card-title {
-    color: #7C8F87;
-    font-size: 11px;
+    color: #0F4C3A;
+    font-size: 25px;
     font-weight: 700;
     margin-bottom: 15px;
 }
@@ -740,7 +740,6 @@ display: flex;
 .cabecalho h1 {
     font-size: 28px;
     line-height: 1.2;
-    max-width: 500px;
 }
 
 /* Caixa branca dos dois gráficos */
@@ -760,10 +759,14 @@ display: flex;
 .conteiner-grafico2 {
     display: flex;
     flex-direction: column;
+    height: 100%;
+    width: 100%;
     flex: 1;
     gap: 18px;
     min-width: 0;
     border: 1px solid rgb(210, 215, 212);
+            background-color: rgb(229, 236, 232);
+
     border-radius: 8px;
     padding: 22px;
 }
