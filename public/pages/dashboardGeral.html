@@ -459,15 +459,22 @@
 
             // ===== Funções auxiliares (cópias próprias, de propósito) =====
 
-            function doisDigitos(numero) {
+/*             function doisDigitos(numero) {
                 return String(numero).padStart(2, "0");
             }
-
+ */
             // Transforma minutos em texto, ex.: 75 vira "1h 15min"
             function formatarDuracao(totalMinutos) {
-                var horas = Math.floor(totalMinutos / 60);
-                var minutos = totalMinutos % 60;
-                return horas + "h " + doisDigitos(minutos) + "min";
+                var horas = Math.floor(totalMinutos / 360);
+
+                if (totalMinutos >= 60){
+                    var minutos = (totalMinutos % 60).toFixed(0);
+                }else{
+                    var minutos = 0
+                }
+                
+                var segundos = totalMinutos;
+                return horas + "h " + minutos + "min " + segundos + "s";
             }
 
             // 25.5 vira "25,5%"
