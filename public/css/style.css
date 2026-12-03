@@ -1102,10 +1102,10 @@ select {
 .title {
     color: #0F4C3A;
     font-weight: 700;
-    font-size: 50px;
-    margin-bottom: -2px;
+    font-size: 40px;
+    margin-bottom: 5px;
     margin-top: 30px;
-    line-height: 1.2;
+    line-height: 1.1;
 }
 
 .subtitle {
