@@ -47,7 +47,8 @@
 
         <div class="campo">
             <label for="ipt_senha">Senha</label>
-            <div class="campo-senha"><input type="password" id="ipt_senha" class="form-input"
+            <div class="campo-senha">
+                <input type="password" id="ipt_senha" class="form-input"
                     placeholder="Mínimo de 8 caracteres" oninput="validarSenha(); confirmarSenha()" required>
                 <button type="button" id="visualizar_senha" onclick="visualizarSenha()">👁</button>
             </div>
@@ -214,7 +215,7 @@
                 senha_8carcteres.className = 'msg-valida'
             } else {
                 letramaiuscula_minuscula.style.color = 'red';
-                letramaiuscula_minuscula.innerHTML="A senha deve conter no mínimo 2 letras manúsculas e duas letras maiúsculas"
+                letramaiuscula_minuscula.innerHTML="A senha deve conter no mínimo 2 letras maiúsculas e duas letras maiúsculas"
                 senha_8carcteres.className = 'msg-validacao'
             }
         }
