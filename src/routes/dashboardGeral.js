@@ -1,18 +1,21 @@
 var express = require("express");
+// importa as bibliotecas de express para criar uma rota 
 var router = express.Router();
+// novamente, usar a função router para criar uma rota específica .
 
 var dashboardGeralController = require("../controllers/dashboardGeralController");
+//require();- carrega o outro módulo do projeto descrito na rota e salva o resultado na variavel (dashboardGeralController).
 
-// GET /dashboard/geral/progresso-diario?email=...
-// Minutos em estado cheio, por dia e por caixa, nos últimos 30 dias
+
 router.get("/progresso-diario", function (req, res) {
+        // router.get registra uma rota que usa a requisição Get para puxar informações(req- de requeirimento ou pedido, res- de resposta daquele requerimento);
     dashboardGeralController.buscarProgressoDiario(req, res);
 });
 
-// GET /dashboard/geral/tempo-por-estado?email=...
-// Minutos acumulados nos últimos 30 dias em cada estado da fila (leve, moderado, cheio)
+
 router.get("/tempo-por-estado", function (req, res) {
     dashboardGeralController.buscarTempoPorEstado(req, res);
+        // função definida e exportada em controllers da dashboard geral, req- leva os dados da requisição, res que permite o controler devolver resposta http
 });
 
 module.exports = router;

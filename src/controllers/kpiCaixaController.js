@@ -59,3 +59,4 @@ function consultarImpactoEstimado(email) {
 module.exports = {
     consultarQtdCaixaCheio
 };
+
