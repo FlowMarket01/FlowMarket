@@ -154,6 +154,10 @@ body {
     font-size: 16px;
 }
 
+.iconeOlho:hover{
+    cursor: pointer;
+}
+
 .containerSecundarioVerde {
     display: flex;
     align-items: center;
