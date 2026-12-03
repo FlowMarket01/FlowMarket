@@ -3,7 +3,7 @@ var database = require("../database/config")
 function autenticar(email, senha) {
     console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function entrar(): ", email, senha)
     var instrucaoSql = `
-        SELECT id_usuario, nome_completo, email, senha, telefone FROM usuario WHERE email = '${email}' AND senha = '${senha}';
+        SELECT id_usuario, nome_completo, email, senha, telefone FROM usuario WHERE email = '${email}' AND senha = SHA2('${senha}', 512);
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
@@ -16,7 +16,7 @@ function cadastrar(nome, email, senha, telefone) {
     // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
     //  e na ordem de inserção dos dados.
     var instrucaoSql = `
-        INSERT INTO usuario(nome_completo, email, senha, telefone) VALUES ('${nome}','${email}','${senha}','${telefone}')
+        INSERT INTO usuario(nome_completo, email, senha, telefone) VALUES ('${nome}','${email}', SHA2('${senha}', 512),'${telefone}')
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
@@ -28,7 +28,7 @@ function cadastrar_mercado(cnpj, nome, razao, email, senha, porte){
     // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
     //  e na ordem de inserção dos dados.
     var instrucaoSql = `
-        INSERT INTO mercado (cnpj, nome_fantasia, razao_social, fk_usuario, fk_porte_mercado) VALUES ('${cnpj}','${nome}','${razao}', (SELECT id_usuario FROM usuario WHERE email = '${email}' AND senha = '${senha}'), ${porte})`;
+        INSERT INTO mercado (cnpj, nome_fantasia, razao_social, fk_usuario, fk_porte_mercado) VALUES ('${cnpj}','${nome}','${razao}', (SELECT id_usuario FROM usuario WHERE email = '${email}' AND senha = SHA2('${senha}', 512)), ${porte})`;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
 }
