@@ -473,8 +473,8 @@
                     var minutos = 0
                 }
                 
-                var segundos = totalMinutos;
-                return horas + "h " + minutos + "min " + segundos + "s";
+                var segundos = (totalMinutos - (horas * 360) - (minutos * 60));
+                return horas + "h " + minutos + "min ";
             }
 
             // 25.5 vira "25,5%"
