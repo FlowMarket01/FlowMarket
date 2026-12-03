@@ -553,20 +553,10 @@
         });
     }
 
-    function atualizarKpis() {
-      carregarKpiCaixaCheio();
-      carregarKpiImpactoEstimado();
-
-      setInterval(function () {
-        carregarKpiCaixaCheio();
-        carregarKpiImpactoEstimado();
-      }, 120000);
-    }
-
     setInterval(function () {
         carregarKpiCaixaCheio();
         carregarKpiImpactoEstimado();
-      }, 10000);
+      }, 5000);
 
     // Troca o caixa exibido no gráfico de linhas
     document.getElementById("sltCaixas").addEventListener("change", function () {
